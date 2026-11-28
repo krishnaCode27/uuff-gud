@@ -1,0 +1,16 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/_global-error/page": "/_global-error",
+  "/api/admin/login/route": "/api/admin/login",
+  "/api/admin/payments/[orderId]/decision/route": "/api/admin/payments/[orderId]/decision",
+  "/api/admin/payments/route": "/api/admin/payments",
+  "/api/admin/screenshots/[filename]/route": "/api/admin/screenshots/[filename]",
+  "/api/orders/[orderId]/route": "/api/orders/[orderId]",
+  "/api/orders/route": "/api/orders",
+  "/api/payments/submit/route": "/api/payments/submit",
+  "/page": "/",
+  "/admin/payments/page": "/admin/payments",
+  "/checkout/page": "/checkout",
+  "/payment/[orderId]/page": "/payment/[orderId]",
+  "/products/[slug]/page": "/products/[slug]"
+}

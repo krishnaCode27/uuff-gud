@@ -1,0 +1,167 @@
+import { NextResponse } from 'next/server';
+import { validateScreenshotBuffer } from '@/lib/payment/imageValidation';
+import { analyzePaymentScreenshot } from '@/lib/payment/ocr';
+import {
+  appendAuditLog,
+  checkUploadRateLimit,
+  getOrderById,
+  hasDuplicateScreenshotHash,
+  hasDuplicateUtr,
+  saveOrder,
+  saveScreenshotFile,
+} from '@/lib/payment/store';
+
+export async function POST(req: Request) {
+  try {
+    const ip =
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+    if (!checkUploadRateLimit(ip)) {
+      return NextResponse.json(
+        {
+          error:
+            'Too many payment upload attempts. Please wait a few minutes before trying again.',
+        },
+        { status: 429 }
+      );
+    }
+
+    const formData = await req.formData();
+    const orderId = String(formData.get('orderId') ?? '').trim();
+    const utr = String(formData.get('utr') ?? '').trim();
+    const ocrText = String(formData.get('ocrText') ?? '').trim();
+    const file = formData.get('screenshot');
+
+    if (!orderId) {
+      return NextResponse.json(
+        { error: 'Order ID is required.' },
+        { status: 400 }
+      );
+    }
+
+    const order = await getOrderById(orderId);
+    if (!order) {
+      return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
+    }
+
+    if (
+      order.paymentStatus === 'VERIFIED' ||
+      order.status === 'CONFIRMED'
+    ) {
+      return NextResponse.json(
+        { error: 'This order is already verified and confirmed.' },
+        { status: 400 }
+      );
+    }
+
+    if (order.paymentStatus === 'PENDING_VERIFICATION') {
+      return NextResponse.json(
+        {
+          error:
+            'Payment details are already submitted and pending verification.',
+        },
+        { status: 409 }
+      );
+    }
+
+    if (!/^[A-Za-z0-9-]{6,32}$/.test(utr)) {
+      return NextResponse.json(
+        {
+          error:
+            'Please enter a valid UTR / transaction reference (6–32 alphanumeric characters).',
+        },
+        { status: 400 }
+      );
+    }
+
+    if (await hasDuplicateUtr(utr, order.orderId)) {
+      await appendAuditLog(
+        'DUPLICATE_UTR_BLOCKED',
+        'system',
+        order.orderId,
+        `Blocked duplicate UTR submission: ${utr}`
+      );
+      return NextResponse.json(
+        {
+          error:
+            'This UTR / transaction reference has already been used for another order.',
+        },
+        { status: 409 }
+      );
+    }
+
+    if (!(file instanceof File)) {
+      return NextResponse.json(
+        { error: 'Please upload a payment screenshot.' },
+        { status: 400 }
+      );
+    }
+
+    const arrayBuf = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuf);
+    const validated = validateScreenshotBuffer(buffer);
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+
+    const isDuplicateScreenshot = await hasDuplicateScreenshotHash(
+      validated.data.sha256,
+      order.orderId
+    );
+
+    const validation = analyzePaymentScreenshot({
+      expectedAmount: order.totalAmount,
+      submittedUtr: utr,
+      imageWidth: validated.data.width,
+      imageHeight: validated.data.height,
+      isDuplicateScreenshot,
+      ocrText: ocrText || null,
+    });
+
+    const filename = await saveScreenshotFile(
+      order.orderId,
+      validated.data.extension,
+      buffer
+    );
+
+    const submission = {
+      utr,
+      screenshotFilename: filename,
+      screenshotMimeType: validated.data.mimeType,
+      screenshotSizeBytes: buffer.length,
+      screenshotSha256: validated.data.sha256,
+      submittedAt: new Date().toISOString(),
+      validation,
+    };
+
+    const updatedHistory = order.paymentSubmission
+      ? [...order.paymentHistory, order.paymentSubmission]
+      : [...order.paymentHistory];
+
+    order.paymentSubmission = submission;
+    order.paymentHistory = updatedHistory;
+    order.paymentStatus = 'PENDING_VERIFICATION';
+    order.rejectionReason = null;
+    order.updatedAt = new Date().toISOString();
+
+    await saveOrder(order);
+    await appendAuditLog(
+      'PAYMENT_SUBMITTED',
+      'customer',
+      order.orderId,
+      `UTR ${utr} submitted (${validation.warnings.length} warning(s))`
+    );
+
+    return NextResponse.json({
+      message:
+        'Your payment details have been submitted for verification. Your order will be confirmed after payment verification.',
+      paymentStatus: order.paymentStatus,
+      warnings: validation.warnings,
+    });
+  } catch {
+    return NextResponse.json(
+      { error: 'Unable to submit payment details.' },
+      { status: 500 }
+    );
+  }
+}
+
