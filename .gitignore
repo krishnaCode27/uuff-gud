@@ -1,1 +1,19 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Next.js build & caches
+.next/
+out/
+build/
+tsconfig.tsbuildinfo
+
+# Local environment secrets (ADMIN_PASSWORD, ADMIN_SESSION_SECRET, etc.)
+.env
+.env*.local
+
+# Private runtime order data, audit logs, and uploaded payment screenshots
+.data/
+
+# Logs
+*.log
+npm-debug.log*

@@ -26,6 +26,10 @@ export default async function PaymentPage({
     notFound();
   }
 
+  const rawUtr = order.paymentSubmission?.utr ?? null;
+  const maskedUtr =
+    rawUtr && rawUtr.length > 4 ? `****${rawUtr.slice(-4)}` : rawUtr;
+
   return (
     <>
       <Navbar />
@@ -45,7 +49,7 @@ export default async function PaymentPage({
             paymentStatus: order.paymentStatus,
             rejectionReason: order.rejectionReason,
             submittedAt: order.paymentSubmission?.submittedAt ?? null,
-            submittedUtr: order.paymentSubmission?.utr ?? null,
+            submittedUtr: maskedUtr,
             verifiedAt: order.verifiedAt,
           }}
           upiQrImage={paymentConfig.upiQrImage}

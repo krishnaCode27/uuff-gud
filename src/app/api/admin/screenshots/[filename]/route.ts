@@ -27,6 +27,8 @@ export async function GET(
     status: 200,
     headers: {
       'Content-Type': mimeFromFilename(filename),
+      'Content-Disposition': 'inline',
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
     },
   });

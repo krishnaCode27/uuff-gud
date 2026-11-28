@@ -8,23 +8,49 @@ const SCREENSHOTS_DIR = path.join(DATA_DIR, 'screenshots');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const AUDIT_FILE = path.join(DATA_DIR, 'audit.json');
 
-// In-memory sliding-window rate limiter for upload submissions (per IP)
-const uploadRateMap = new Map<string, number[]>();
-const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_UPLOADS_PER_WINDOW = 6;
+// Sliding-window rate limiters (per IP)
+const rateBuckets = new Map<string, number[]>();
 
-export function checkUploadRateLimit(ip: string): boolean {
+function checkRateLimit(
+  bucketKey: string,
+  maxRequests: number,
+  windowMs: number
+): boolean {
   const now = Date.now();
-  const timestamps = (uploadRateMap.get(ip) ?? []).filter(
-    (t) => now - t < RATE_WINDOW_MS
+  const timestamps = (rateBuckets.get(bucketKey) ?? []).filter(
+    (t) => now - t < windowMs
   );
-  if (timestamps.length >= MAX_UPLOADS_PER_WINDOW) {
-    uploadRateMap.set(ip, timestamps);
+  if (timestamps.length >= maxRequests) {
+    rateBuckets.set(bucketKey, timestamps);
     return false;
   }
   timestamps.push(now);
-  uploadRateMap.set(ip, timestamps);
+  rateBuckets.set(bucketKey, timestamps);
   return true;
+}
+
+export function checkUploadRateLimit(ip: string): boolean {
+  return checkRateLimit(`upload:${ip}`, 6, 10 * 60 * 1000);
+}
+
+export function checkOrderRateLimit(ip: string): boolean {
+  return checkRateLimit(`order:${ip}`, 10, 10 * 60 * 1000);
+}
+
+export function checkAdminLoginRateLimit(ip: string): boolean {
+  return checkRateLimit(`admin_login:${ip}`, 5, 15 * 60 * 1000);
+}
+
+// Serialize JSON file writes in-process to prevent concurrent read-modify-write races
+let writeQueue: Promise<void> = Promise.resolve();
+
+function withWriteLock<T>(task: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(task, task);
+  writeQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
 }
 
 async function ensureStorageDirs() {
@@ -41,9 +67,11 @@ async function readJsonFile<T>(filePath: string, fallback: T): Promise<T> {
   }
 }
 
-async function writeJsonFile<T>(filePath: string, data: T): Promise<void> {
+async function writeJsonFileAtomic<T>(filePath: string, data: T): Promise<void> {
   await ensureStorageDirs();
-  await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
+  const tmpPath = `${filePath}.${crypto.randomUUID()}.tmp`;
+  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  await fs.rename(tmpPath, filePath);
 }
 
 export async function listOrders(): Promise<OrderRecord[]> {
@@ -63,14 +91,16 @@ export async function findOrderByIdempotencyKey(
 }
 
 export async function saveOrder(order: OrderRecord): Promise<void> {
-  const orders = await listOrders();
-  const idx = orders.findIndex((o) => o.orderId === order.orderId);
-  if (idx >= 0) {
-    orders[idx] = order;
-  } else {
-    orders.unshift(order);
-  }
-  await writeJsonFile(ORDERS_FILE, orders);
+  return withWriteLock(async () => {
+    const orders = await listOrders();
+    const idx = orders.findIndex((o) => o.orderId === order.orderId);
+    if (idx >= 0) {
+      orders[idx] = order;
+    } else {
+      orders.unshift(order);
+    }
+    await writeJsonFileAtomic(ORDERS_FILE, orders);
+  });
 }
 
 export async function hasDuplicateUtr(
@@ -117,6 +147,9 @@ export async function readScreenshotFile(
   filename: string
 ): Promise<Buffer | null> {
   const base = path.basename(filename);
+  if (!/^[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(base)) {
+    return null;
+  }
   const fullPath = path.join(SCREENSHOTS_DIR, base);
   try {
     return await fs.readFile(fullPath);
@@ -135,16 +168,18 @@ export async function appendAuditLog(
   orderId: string,
   details: string
 ): Promise<void> {
-  const logs = await listAuditLogs();
-  logs.unshift({
-    id: crypto.randomUUID(),
-    timestamp: new Date().toISOString(),
-    action,
-    actor,
-    orderId,
-    details,
+  return withWriteLock(async () => {
+    const logs = await listAuditLogs();
+    logs.unshift({
+      id: crypto.randomUUID(),
+      timestamp: new Date().toISOString(),
+      action,
+      actor,
+      orderId,
+      details,
+    });
+    await writeJsonFileAtomic(AUDIT_FILE, logs.slice(0, 500));
   });
-  await writeJsonFile(AUDIT_FILE, logs.slice(0, 500));
 }
 
 export function generateOrderId(): string {
@@ -153,7 +188,6 @@ export function generateOrderId(): string {
     2,
     '0'
   )}${String(d.getDate()).padStart(2, '0')}`;
-  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `UUFFF-${datePart}-${rand}`;
 }
-

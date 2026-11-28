@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/lib/payment/auth';
+import {
+  isAdminAuthenticated,
+  isSameOriginRequest,
+} from '@/lib/payment/auth';
 import { appendAuditLog, getOrderById, saveOrder } from '@/lib/payment/store';
 
 export async function POST(
   req: Request,
   context: { params: Promise<{ orderId: string }> }
 ) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+  }
+
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   }

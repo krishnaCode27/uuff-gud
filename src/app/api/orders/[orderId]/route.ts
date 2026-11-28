@@ -12,6 +12,10 @@ export async function GET(
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
   }
 
+  const rawUtr = order.paymentSubmission?.utr ?? null;
+  const maskedUtr =
+    rawUtr && rawUtr.length > 4 ? `****${rawUtr.slice(-4)}` : rawUtr;
+
   // Return sanitized order status for customer payment/confirmation page
   return NextResponse.json({
     orderId: order.orderId,
@@ -27,7 +31,7 @@ export async function GET(
     paymentStatus: order.paymentStatus,
     rejectionReason: order.rejectionReason,
     submittedAt: order.paymentSubmission?.submittedAt ?? null,
-    submittedUtr: order.paymentSubmission?.utr ?? null,
+    submittedUtr: maskedUtr,
     verifiedAt: order.verifiedAt,
     createdAt: order.createdAt,
   });

@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getFlavourBySlug } from '@/data/products';
+import { isSameOriginRequest } from '@/lib/payment/auth';
 import { calculateCourierCharges } from '@/lib/payment/config';
 import {
   appendAuditLog,
+  checkOrderRateLimit,
   findOrderByIdempotencyKey,
   generateOrderId,
   saveOrder,
@@ -24,6 +26,19 @@ interface CreateOrderBody {
 
 export async function POST(req: Request) {
   try {
+    if (!isSameOriginRequest(req)) {
+      return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+    }
+
+    const ip =
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+    if (!checkOrderRateLimit(ip)) {
+      return NextResponse.json(
+        { error: 'Too many order attempts. Please wait a few minutes.' },
+        { status: 429 }
+      );
+    }
+
     const body = (await req.json()) as CreateOrderBody;
 
     const idempotencyKey = body.idempotencyKey?.trim();
