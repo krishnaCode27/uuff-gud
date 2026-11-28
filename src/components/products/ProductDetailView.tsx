@@ -264,7 +264,7 @@ export function ProductDetailView({
   ];
 
   return (
-    <div className="bg-[#f6f2e7]">
+    <div className="bg-[#f6f2e7] pb-20 md:pb-0">
       {/* Breadcrumb & Back Link */}
       <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -627,6 +627,39 @@ export function ProductDetailView({
           </div>
         </div>
       </section>
+
+      {/* Sticky Mobile Purchase Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#70452b]/15 bg-[#fffdf8]/95 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(40,53,42,0.08)] md:hidden">
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-[#5a6658]">
+              {quantity} kg · ₹{product.price}/kg
+            </p>
+            <p className="font-display text-lg font-bold text-[#70452b]">
+              ₹{subtotal}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddToBag}
+            className={`inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-[#f6f2e7] shadow-sm transition-colors ${
+              justAdded ? 'bg-[#2f6f44]' : 'bg-[#24492e] active:bg-[#1a3722]'
+            }`}
+          >
+            {justAdded ? (
+              <>
+                <Check className="h-4 w-4" />
+                Added!
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="h-4 w-4" />
+                Add to Bag
+              </>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

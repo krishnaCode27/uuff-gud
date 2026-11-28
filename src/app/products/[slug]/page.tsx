@@ -28,13 +28,21 @@ export async function generateMetadata({
     };
   }
 
+  const imageUrl = `https://tridevanaturals.netlify.app${product.image}`;
+
   return {
     title: `${product.name} – ₹${product.price}/kg | ${site.brand} – ${site.tagline}`,
     description: `${product.intro} ${product.description}`,
     openGraph: {
       title: `${product.name} | ${site.brand}`,
       description: product.intro,
-      images: [{ url: product.image, alt: product.name }],
+      images: [{ url: imageUrl, alt: product.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${product.name} | ${site.brand}`,
+      description: product.intro,
+      images: [imageUrl],
     },
   };
 }

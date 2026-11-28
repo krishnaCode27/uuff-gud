@@ -35,7 +35,7 @@ export function FloatingWhatsApp() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5 pb-[env(safe-area-inset-bottom)] sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-20 right-3 z-40 flex flex-col items-end gap-2.5 pb-[env(safe-area-inset-bottom)] sm:right-6 md:bottom-6">
       <AnimatePresence>
         {showSetupHint && (
           <motion.div

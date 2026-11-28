@@ -9,6 +9,7 @@ import {
 import { Menu, MessageCircle, ShoppingBag, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { EASE_ORGANIC } from '@/components/motion/MotionPrimitives';
@@ -23,6 +24,7 @@ const NAV_LINKS = [
 ] as const;
 
 export function Navbar() {
+  const router = useRouter();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -39,7 +41,7 @@ export function Navbar() {
     const cleanNumber = site.whatsappNumber.replace(/[^\d]/g, '');
     if (!cleanNumber) {
       setMobileOpen(false);
-      window.location.href = '/#order';
+      router.push('/#order');
       return;
     }
     const msg = encodeURIComponent(

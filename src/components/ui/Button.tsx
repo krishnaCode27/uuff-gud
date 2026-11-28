@@ -17,11 +17,11 @@ interface ButtonProps {
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
-    'bg-[#70452b] text-[#f6f2e7] shadow-sm active:bg-[#5c3721] md:hover:bg-[#5c3721] md:hover:shadow-md',
+    'bg-[#24492e] text-[#f6f2e7] shadow-sm active:bg-[#1a3722] md:hover:bg-[#1a3722] md:hover:shadow-md',
   secondary:
-    'bg-[#28352a] text-[#f6f2e7] shadow-sm active:bg-[#1e2920] md:hover:bg-[#1e2920] md:hover:shadow-md',
+    'bg-[#70452b] text-[#f6f2e7] shadow-sm active:bg-[#5c3721] md:hover:bg-[#5c3721] md:hover:shadow-md',
   outline:
-    'border border-[#70452b]/30 bg-white/80 text-[#28352a] active:bg-white md:hover:border-[#70452b]/60 md:hover:bg-white',
+    'border border-[#70452b]/30 bg-[#fffdf8] text-[#28352a] active:bg-white md:hover:border-[#70452b]/60 md:hover:bg-white',
 };
 
 /**

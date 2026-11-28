@@ -122,7 +122,7 @@ export function ProductGallery({ product, galleryBoxRef }: ProductGalleryProps) 
                     src={activeSlide.src!}
                     alt={activeSlide.alt}
                     fill
-                    priority={activeIndex === 0}
+                    loading="lazy"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className={
                       activeSlide.type === 'closeup'

@@ -1,46 +1,217 @@
 @import 'tailwindcss';
 
 :root {
-  --uufff-green: #dce9d5;
-  --uufff-green-soft: #e8efe2;
-  --uufff-cream: #f6f2e7;
-  --uufff-earth: #70452b;
-  --uufff-gold: #b67332;
-  --uufff-text: #28352a;
+  --cane: #1f3a2b;        /* deep sugarcane green: text + dark sections */
+  --molten: #c8832a;      /* molten gud amber: the one accent */
+  --molasses: #4a2c14;    /* dark jaggery brown: hover, footer */
+  --sage: #dce9d5;        /* existing brand sage: soft surfaces */
+  --paper: #f6f8f1;       /* page background, slightly green-white */
+  --ink-soft: #4d5f53;    /* secondary text */
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-hanken), system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --radius-lg: 28px;
+  --radius-sm: 10px;
 }
 
-html {
-  scroll-behavior: smooth;
-  overflow-x: clip;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--paper);
+    color: var(--cane);
+    font-family: var(--font-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    font-variation-settings: "opsz" 144, "SOFT" 60;
+  }
+
+  p {
+    max-width: 62ch;
+    color: var(--ink-soft);
   }
 }
 
-* {
-  box-sizing: border-box;
+.section-pad {
+  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem);
 }
 
-body {
-  margin: 0;
-  overflow-x: clip;
-  background: var(--uufff-cream);
-  color: var(--uufff-text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  -webkit-tap-highlight-color: rgba(112, 69, 43, 0.12);
+/* ---------- Hero: the one memorable moment ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  padding: clamp(4rem, 10vw, 7rem) clamp(1.25rem, 5vw, 4rem);
 }
 
-h1,
-h2,
-h3,
-.font-display {
-  font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+.hero-molten {
+  position: absolute;
+  inset: auto -10% -25% -10%;
+  height: 70%;
+  background: radial-gradient(
+    60% 80% at 50% 100%,
+    var(--molten) 0%,
+    #a8681b 55%,
+    transparent 75%
+  );
+  filter: blur(2px);
+  transform-origin: 50% 100%;
+  animation: rise 2.4s var(--ease-out) 0.2s both,
+    breathe 9s ease-in-out 2.6s infinite alternate;
+  z-index: 0;
 }
 
-::selection {
-  background: #dce9d5;
-  color: #28352a;
+@keyframes rise {
+  from {
+    transform: translateY(60%) scaleY(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.06, 1.12) translateY(-2%);
+  }
+}
+
+/* ---------- Product cards: respond to the person, not the page ---------- */
+.product-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: 0 1px 0 rgba(31, 58, 43, 0.06),
+    0 18px 40px -24px rgba(74, 44, 20, 0.35);
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+}
+
+.product-card img {
+  border-radius: calc(var(--radius-lg) - 10px);
+  transition: transform 0.8s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 50px -24px rgba(74, 44, 20, 0.45);
+  }
+  .product-card:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: var(--cane);
+  color: var(--paper);
+  font: 600 0.95rem var(--font-body);
+  transition: background 0.35s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.btn:hover {
+  background: var(--molasses);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-amber {
+  background: var(--molten);
+  color: #1b1208;
+}
+
+.btn-amber:hover {
+  background: #b0711f;
+}
+
+/* ---------- Process timeline (pairs with ProcessLine in MotionKit.tsx) ---------- */
+.process {
+  position: relative;
+  padding-left: 2.5rem;
+}
+
+.process-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(31, 58, 43, 0.15);
+}
+
+.process-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--molten);
+  transform-origin: top;
+}
+
+/* ---------- Dark story section ---------- */
+.dark {
+  background: var(--cane);
+  color: var(--sage);
+}
+
+.dark h2,
+.dark h3 {
+  color: var(--paper);
+}
+
+.dark p {
+  color: rgba(220, 233, 213, 0.84);
+}
+
+/* ---------- Quality floor ---------- */
+:focus-visible {
+  outline: 3px solid var(--molten);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

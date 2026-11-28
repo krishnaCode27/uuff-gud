@@ -1,33 +1,26 @@
 'use client';
 
+import { CardGrid } from '@/components/MotionKit';
 import { ProductCard } from '@/components/products/ProductCard';
 import { flavours } from '@/data/products';
 
 export function Flavours() {
   return (
-    <section
-      id="flavours"
-      className="scroll-mt-14 px-3 pb-10 pt-3 sm:px-6 sm:pb-16 sm:pt-5"
-    >
+    <section id="flavours" className="section-pad scroll-mt-16 bg-[#f6f8f1]">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-3 flex items-baseline justify-between gap-2 sm:mb-5">
-          <h2 className="font-display text-lg font-bold text-[#28352a] sm:text-2xl">
-            Our 7 Gud Flavours
-          </h2>
-          <span className="text-xs font-medium text-[#5a6658]">
-            Tap any flavour for details
-          </span>
+        <div className="mb-10">
+          <h2 className="text-[#1f3a2b]">Our Seven Flavours</h2>
+          <p className="mt-4 text-base leading-relaxed text-[#4d5f53]">
+            Prepared in small batches from fresh sugarcane juice, each with its
+            own natural nut or seed pairing.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {flavours.map((item, index) => (
-            <ProductCard
-              key={item.slug}
-              item={item}
-              priority={index < 4}
-            />
+        <CardGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {flavours.map((item) => (
+            <ProductCard key={item.slug} item={item} />
           ))}
-        </div>
+        </CardGrid>
       </div>
     </section>
   );
