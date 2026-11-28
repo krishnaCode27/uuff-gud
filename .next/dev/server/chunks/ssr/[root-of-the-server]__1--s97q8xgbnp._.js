@@ -821,11 +821,11 @@ function BagProvider({ children }) {
     const [hasHydrated, setHasHydrated] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isBagOpen, setIsBagOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
     const [bagPulseKey, setBagPulseKey] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(0);
-    const [flyingItems, setFlyingItems] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
-    const [bursts, setBursts] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    const [cartDrop, setCartDrop] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [toast, setToast] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const bagIconRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
     const toastTimerRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
+    const dropTimerRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
     const shouldReduceMotion = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$utils$2f$reduced$2d$motion$2f$use$2d$reduced$2d$motion$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useReducedMotion"])();
     // Hydrate bag safely after mount to prevent SSR/client mismatch
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
@@ -863,7 +863,7 @@ function BagProvider({ children }) {
     ]);
     const openBag = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>setIsBagOpen(true), []);
     const closeBag = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])(()=>setIsBagOpen(false), []);
-    const addToBag = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((flavour, quantity = 1, sourceRect)=>{
+    const addToBag = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useCallback"])((flavour, quantity = 1)=>{
         const safeQty = Math.max(1, Math.min(50, Math.round(quantity)));
         setStoredItems((prev)=>{
             const existing = prev.find((item)=>item.slug === flavour.slug);
@@ -881,10 +881,10 @@ function BagProvider({ children }) {
                 }
             ];
         });
+        // Trigger navbar bag icon bounce
+        setBagPulseKey((k)=>k + 1);
         // Show confirmation toast
-        if (toastTimerRef.current) {
-            clearTimeout(toastTimerRef.current);
-        }
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
         const toastId = Date.now();
         setToast({
             id: toastId,
@@ -894,43 +894,19 @@ function BagProvider({ children }) {
         toastTimerRef.current = setTimeout(()=>{
             setToast((current)=>current?.id === toastId ? null : current);
         }, 3200);
-        // Visible parabolic fly-to-bag animation + floating "+1 kg" burst
-        if (!shouldReduceMotion && sourceRect && bagIconRef.current) {
-            const targetRect = bagIconRef.current.getBoundingClientRect();
-            const thumbHalf = 36;
-            const fromX = sourceRect.left + sourceRect.width / 2 - thumbHalf;
-            const fromY = sourceRect.top + sourceRect.height / 2 - thumbHalf;
-            const toX = targetRect.left + targetRect.width / 2 - thumbHalf;
-            const toY = targetRect.top + targetRect.height / 2 - thumbHalf;
-            // Arc peaks higher than the start/end for a natural curved throw
-            const arcX = fromX + (toX - fromX) * 0.42;
-            const arcY = Math.min(fromY, toY) - 90;
-            const effectId = Date.now() + Math.random();
-            setBursts((prev)=>[
-                    ...prev,
-                    {
-                        id: effectId,
-                        x: sourceRect.left + sourceRect.width / 2,
-                        y: sourceRect.top + sourceRect.height / 2,
-                        quantity: safeQty
-                    }
-                ]);
-            setFlyingItems((prev)=>[
-                    ...prev,
-                    {
-                        id: effectId,
-                        image: flavour.image,
-                        quantity: safeQty,
-                        fromX,
-                        fromY,
-                        arcX,
-                        arcY,
-                        toX,
-                        toY
-                    }
-                ]);
-        } else {
-            setBagPulseKey((k)=>k + 1);
+        // Rolling cart + product drop animation on screen
+        if (!shouldReduceMotion) {
+            if (dropTimerRef.current) clearTimeout(dropTimerRef.current);
+            const seqId = Date.now() + Math.random();
+            setCartDrop({
+                id: seqId,
+                image: flavour.image,
+                name: flavour.name,
+                quantity: safeQty
+            });
+            dropTimerRef.current = setTimeout(()=>{
+                setCartDrop((cur)=>cur?.id === seqId ? null : cur);
+            }, 1450);
         }
     }, [
         shouldReduceMotion
@@ -977,114 +953,314 @@ function BagProvider({ children }) {
         value: value,
         children: [
             children,
-            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                "aria-hidden": "true",
-                className: "pointer-events-none fixed inset-0 z-[70] overflow-hidden",
-                children: [
-                    bursts.map((burst)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
-                            initial: {
-                                x: burst.x - 36,
-                                y: burst.y - 18,
-                                scale: 0.6,
-                                opacity: 1
-                            },
-                            animate: {
-                                y: burst.y - 84,
-                                scale: 1.15,
-                                opacity: 0
-                            },
-                            transition: {
-                                duration: 0.75,
-                                ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
-                            },
-                            onAnimationComplete: ()=>{
-                                setBursts((prev)=>prev.filter((b)=>b.id !== burst.id));
-                            },
-                            className: "inline-flex items-center gap-1 rounded-full bg-[#70452b] px-3 py-1 text-xs font-bold text-[#f6f2e7] shadow-lg ring-2 ring-[#f6f2e7]",
-                            children: [
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sparkles$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Sparkles$3e$__["Sparkles"], {
-                                    className: "h-3.5 w-3.5 text-[#dce9d5]"
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$components$2f$AnimatePresence$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["AnimatePresence"], {
+                children: cartDrop && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    "aria-hidden": "true",
+                    className: "pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center overflow-hidden px-4 sm:bottom-24",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                        initial: {
+                            x: -240,
+                            opacity: 0
+                        },
+                        animate: {
+                            x: [
+                                -240,
+                                0,
+                                0,
+                                260
+                            ],
+                            opacity: [
+                                0,
+                                1,
+                                1,
+                                0
+                            ]
+                        },
+                        transition: {
+                            duration: 1.4,
+                            times: [
+                                0,
+                                0.25,
+                                0.72,
+                                1
+                            ],
+                            ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
+                        },
+                        className: "relative flex flex-col items-center",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                initial: {
+                                    y: -96,
+                                    scale: 0.9,
+                                    rotate: -10,
+                                    opacity: 0
+                                },
+                                animate: {
+                                    y: [
+                                        -96,
+                                        -24,
+                                        18
+                                    ],
+                                    scale: [
+                                        0.9,
+                                        1.08,
+                                        0.45
+                                    ],
+                                    rotate: [
+                                        -10,
+                                        6,
+                                        0
+                                    ],
+                                    opacity: [
+                                        0,
+                                        1,
+                                        0
+                                    ]
+                                },
+                                transition: {
+                                    duration: 0.62,
+                                    delay: 0.22,
+                                    times: [
+                                        0,
+                                        0.45,
+                                        1
+                                    ],
+                                    ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
+                                },
+                                className: "relative z-10 h-16 w-16 overflow-hidden rounded-2xl border-2 border-[#f6f8f1] bg-[#f4e8d2] shadow-xl ring-4 ring-[#c8832a]/40",
+                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
+                                    src: cartDrop.image,
+                                    alt: "",
+                                    className: "h-full w-full object-cover"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                    lineNumber: 308,
-                                    columnNumber: 13
-                                }, this),
-                                "+",
-                                burst.quantity,
-                                " kg"
-                            ]
-                        }, `burst-${burst.id}`, true, {
-                            fileName: "[project]/src/components/bag/BagProvider.tsx",
-                            lineNumber: 289,
-                            columnNumber: 11
-                        }, this)),
-                    flyingItems.map((fly)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
-                            initial: {
-                                x: fly.fromX,
-                                y: fly.fromY,
-                                scale: 0.85,
-                                rotate: -6,
-                                opacity: 1
-                            },
-                            animate: {
-                                x: [
-                                    fly.fromX,
-                                    fly.arcX,
-                                    fly.toX
-                                ],
-                                y: [
-                                    fly.fromY,
-                                    fly.arcY,
-                                    fly.toY
-                                ],
-                                scale: [
-                                    0.85,
-                                    1.15,
-                                    0.3
-                                ],
-                                rotate: [
-                                    -6,
-                                    10,
-                                    0
-                                ],
-                                opacity: [
-                                    1,
-                                    1,
-                                    0.85
-                                ]
-                            },
-                            transition: {
-                                duration: 0.82,
-                                times: [
-                                    0,
-                                    0.45,
-                                    1
-                                ],
-                                ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
-                            },
-                            onAnimationComplete: ()=>{
-                                setFlyingItems((prev)=>prev.filter((item)=>item.id !== fly.id));
-                                setBagPulseKey((k)=>k + 1);
-                            },
-                            className: "relative h-[72px] w-[72px] overflow-hidden rounded-2xl border-2 border-[#f6f2e7] bg-[#f4e8d2] shadow-2xl ring-4 ring-[#b67332]/35 sm:h-20 sm:w-20",
-                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("img", {
-                                src: fly.image,
-                                alt: "",
-                                className: "h-full w-full object-cover"
+                                    lineNumber: 283,
+                                    columnNumber: 17
+                                }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                lineNumber: 343,
-                                columnNumber: 13
+                                lineNumber: 266,
+                                columnNumber: 15
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                initial: {
+                                    y: 0,
+                                    scale: 0.5,
+                                    opacity: 0
+                                },
+                                animate: {
+                                    y: [
+                                        -4,
+                                        -34
+                                    ],
+                                    scale: [
+                                        0.6,
+                                        1.12,
+                                        1
+                                    ],
+                                    opacity: [
+                                        0,
+                                        1,
+                                        0
+                                    ]
+                                },
+                                transition: {
+                                    duration: 0.55,
+                                    delay: 0.65,
+                                    ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
+                                },
+                                className: "absolute top-0 z-20 inline-flex items-center gap-1 rounded-full bg-[#c8832a] px-2.5 py-0.5 text-[11px] font-bold text-[#1b1208] shadow-md",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$sparkles$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__Sparkles$3e$__["Sparkles"], {
+                                        className: "h-3 w-3"
+                                    }, void 0, false, {
+                                        fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                        lineNumber: 305,
+                                        columnNumber: 17
+                                    }, this),
+                                    "+",
+                                    cartDrop.quantity,
+                                    " kg"
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                lineNumber: 291,
+                                columnNumber: 15
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].div, {
+                                animate: {
+                                    y: [
+                                        0,
+                                        0,
+                                        6,
+                                        -3,
+                                        0
+                                    ]
+                                },
+                                transition: {
+                                    duration: 0.45,
+                                    delay: 0.62,
+                                    ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
+                                },
+                                className: "-mt-3 flex flex-col items-center rounded-2xl border border-[#1f3a2b]/15 bg-[#f6f8f1]/95 px-5 py-2.5 shadow-2xl",
+                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
+                                    viewBox: "0 0 120 68",
+                                    className: "h-14 w-24",
+                                    fill: "none",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                            d: "M4 26 H18 M8 36 H22",
+                                            stroke: "#c8832a",
+                                            strokeWidth: "2.5",
+                                            strokeLinecap: "round"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 326,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                            d: "M28 16 H96 L88 44 H36 Z",
+                                            fill: "#1f3a2b"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 333,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                            d: "M34 22 H90 L85 38 H39 Z",
+                                            fill: "#dce9d5",
+                                            fillOpacity: "0.22"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 337,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                            d: "M20 12 H28 L36 44",
+                                            stroke: "#4a2c14",
+                                            strokeWidth: "3.5",
+                                            strokeLinecap: "round",
+                                            strokeLinejoin: "round"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 343,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                            d: "M36 44 H88",
+                                            stroke: "#c8832a",
+                                            strokeWidth: "3.5",
+                                            strokeLinecap: "round"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 351,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].g, {
+                                            animate: {
+                                                rotate: 360
+                                            },
+                                            transition: {
+                                                duration: 0.6,
+                                                repeat: Infinity,
+                                                ease: 'linear'
+                                            },
+                                            style: {
+                                                originX: '44px',
+                                                originY: '56px'
+                                            },
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
+                                                    cx: "44",
+                                                    cy: "56",
+                                                    r: "7",
+                                                    fill: "#4a2c14"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                                    lineNumber: 367,
+                                                    columnNumber: 21
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
+                                                    cx: "44",
+                                                    cy: "56",
+                                                    r: "2.5",
+                                                    fill: "#f6f8f1"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                                    lineNumber: 368,
+                                                    columnNumber: 21
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 358,
+                                            columnNumber: 19
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$render$2f$components$2f$motion$2f$proxy$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["motion"].g, {
+                                            animate: {
+                                                rotate: 360
+                                            },
+                                            transition: {
+                                                duration: 0.6,
+                                                repeat: Infinity,
+                                                ease: 'linear'
+                                            },
+                                            style: {
+                                                originX: '80px',
+                                                originY: '56px'
+                                            },
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
+                                                    cx: "80",
+                                                    cy: "56",
+                                                    r: "7",
+                                                    fill: "#4a2c14"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                                    lineNumber: 379,
+                                                    columnNumber: 21
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
+                                                    cx: "80",
+                                                    cy: "56",
+                                                    r: "2.5",
+                                                    fill: "#f6f8f1"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                                    lineNumber: 380,
+                                                    columnNumber: 21
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                            lineNumber: 370,
+                                            columnNumber: 19
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                    lineNumber: 320,
+                                    columnNumber: 17
+                                }, this)
+                            }, void 0, false, {
+                                fileName: "[project]/src/components/bag/BagProvider.tsx",
+                                lineNumber: 309,
+                                columnNumber: 15
                             }, this)
-                        }, `fly-${fly.id}`, false, {
-                            fileName: "[project]/src/components/bag/BagProvider.tsx",
-                            lineNumber: 315,
-                            columnNumber: 11
-                        }, this))
-                ]
-            }, void 0, true, {
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/src/components/bag/BagProvider.tsx",
+                        lineNumber: 252,
+                        columnNumber: 13
+                    }, this)
+                }, cartDrop.id, false, {
+                    fileName: "[project]/src/components/bag/BagProvider.tsx",
+                    lineNumber: 247,
+                    columnNumber: 11
+                }, this)
+            }, void 0, false, {
                 fileName: "[project]/src/components/bag/BagProvider.tsx",
-                lineNumber: 284,
+                lineNumber: 245,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$framer$2d$motion$2f$dist$2f$es$2f$components$2f$AnimatePresence$2f$index$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["AnimatePresence"], {
@@ -1110,7 +1286,7 @@ function BagProvider({ children }) {
                         duration: 0.28,
                         ease: __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$motion$2f$MotionPrimitives$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["EASE_ORGANIC"]
                     },
-                    className: "fixed bottom-20 left-4 right-4 z-[60] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#70452b]/20 bg-[#28352a] px-4 py-3 text-[#f6f2e7] shadow-xl sm:bottom-6 sm:left-6 sm:right-auto",
+                    className: "fixed bottom-20 left-4 right-4 z-[60] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#1f3a2b]/20 bg-[#1f3a2b] px-4 py-3 text-[#f6f8f1] shadow-xl sm:bottom-6 sm:left-6 sm:right-auto",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "flex min-w-0 items-center gap-2.5",
@@ -1119,7 +1295,7 @@ function BagProvider({ children }) {
                                     className: "h-5 w-5 shrink-0 text-[#dce9d5]"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                    lineNumber: 366,
+                                    lineNumber: 403,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1130,11 +1306,11 @@ function BagProvider({ children }) {
                                             children: "Added to your bag"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                            lineNumber: 368,
+                                            lineNumber: 405,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                            className: "truncate text-xs text-[#f6f2e7]/90",
+                                            className: "truncate text-xs text-[#f6f8f1]/90",
                                             children: [
                                                 toast.name,
                                                 " (",
@@ -1143,19 +1319,19 @@ function BagProvider({ children }) {
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                            lineNumber: 371,
+                                            lineNumber: 408,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                    lineNumber: 367,
+                                    lineNumber: 404,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/bag/BagProvider.tsx",
-                            lineNumber: 365,
+                            lineNumber: 402,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1164,37 +1340,37 @@ function BagProvider({ children }) {
                                 setToast(null);
                                 openBag();
                             },
-                            className: "inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[#dce9d5] px-3.5 py-1.5 text-xs font-bold text-[#28352a] transition-colors active:bg-white md:hover:bg-white",
+                            className: "inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[#c8832a] px-3.5 py-1.5 text-xs font-bold text-[#1b1208] transition-colors active:bg-[#b0711f] md:hover:bg-[#b0711f]",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$lucide$2d$react$2f$dist$2f$esm$2f$icons$2f$shopping$2d$bag$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$export__default__as__ShoppingBag$3e$__["ShoppingBag"], {
                                     className: "h-3.5 w-3.5"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/bag/BagProvider.tsx",
-                                    lineNumber: 384,
+                                    lineNumber: 421,
                                     columnNumber: 15
                                 }, this),
                                 "View Bag"
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/components/bag/BagProvider.tsx",
-                            lineNumber: 376,
+                            lineNumber: 413,
                             columnNumber: 13
                         }, this)
                     ]
                 }, toast.id, true, {
                     fileName: "[project]/src/components/bag/BagProvider.tsx",
-                    lineNumber: 355,
+                    lineNumber: 392,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/components/bag/BagProvider.tsx",
-                lineNumber: 353,
+                lineNumber: 390,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/bag/BagProvider.tsx",
-        lineNumber: 280,
+        lineNumber: 241,
         columnNumber: 5
     }, this);
 }

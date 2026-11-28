@@ -49,19 +49,10 @@
 }
 
 .section-pad {
-  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem);
+  padding: clamp(3rem, 7vw, 6.5rem) clamp(1rem, 4.5vw, 4rem);
 }
 
-/* ---------- Hero: the one memorable moment ---------- */
-.hero {
-  position: relative;
-  overflow: hidden;
-  min-height: 100svh;
-  display: grid;
-  align-content: center;
-  padding: clamp(4rem, 10vw, 7rem) clamp(1.25rem, 5vw, 4rem);
-}
-
+/* ---------- Hero: molten glow ---------- */
 .hero-molten {
   position: absolute;
   inset: auto -10% -25% -10%;
@@ -97,6 +88,26 @@
   to {
     transform: scale(1.06, 1.12) translateY(-2%);
   }
+}
+
+/* ---------- Marquee ribbon ---------- */
+@keyframes uufff-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-uufff-marquee {
+  display: flex;
+  width: max-content;
+  animation: uufff-marquee 28s linear infinite;
+}
+
+.animate-uufff-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* ---------- Product cards: respond to the person, not the page ---------- */
@@ -161,7 +172,7 @@
 /* ---------- Process timeline (pairs with ProcessLine in MotionKit.tsx) ---------- */
 .process {
   position: relative;
-  padding-left: 2.5rem;
+  padding-left: 2.25rem;
 }
 
 .process-track {

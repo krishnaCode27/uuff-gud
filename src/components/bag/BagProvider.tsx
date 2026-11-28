@@ -29,22 +29,10 @@ export interface BagLineItem {
   lineTotal: number;
 }
 
-interface FlyingProduct {
+interface CartDropSequence {
   id: number;
   image: string;
-  quantity: number;
-  fromX: number;
-  fromY: number;
-  arcX: number;
-  arcY: number;
-  toX: number;
-  toY: number;
-}
-
-interface BurstEffect {
-  id: number;
-  x: number;
-  y: number;
+  name: string;
   quantity: number;
 }
 
@@ -101,8 +89,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
   const [hasHydrated, setHasHydrated] = useState(false);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [bagPulseKey, setBagPulseKey] = useState(0);
-  const [flyingItems, setFlyingItems] = useState<FlyingProduct[]>([]);
-  const [bursts, setBursts] = useState<BurstEffect[]>([]);
+  const [cartDrop, setCartDrop] = useState<CartDropSequence | null>(null);
   const [toast, setToast] = useState<{
     id: number;
     name: string;
@@ -111,6 +98,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
 
   const bagIconRef = useRef<HTMLButtonElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dropTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   // Hydrate bag safely after mount to prevent SSR/client mismatch
@@ -155,7 +143,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
   const closeBag = useCallback(() => setIsBagOpen(false), []);
 
   const addToBag = useCallback(
-    (flavour: Flavour, quantity = 1, sourceRect?: DOMRect | null) => {
+    (flavour: Flavour, quantity = 1) => {
       const safeQty = Math.max(1, Math.min(50, Math.round(quantity)));
 
       setStoredItems((prev) => {
@@ -170,57 +158,30 @@ export function BagProvider({ children }: { children: ReactNode }) {
         return [...prev, { slug: flavour.slug, quantity: safeQty }];
       });
 
+      // Trigger navbar bag icon bounce
+      setBagPulseKey((k) => k + 1);
+
       // Show confirmation toast
-      if (toastTimerRef.current) {
-        clearTimeout(toastTimerRef.current);
-      }
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       const toastId = Date.now();
       setToast({ id: toastId, name: flavour.name, quantity: safeQty });
       toastTimerRef.current = setTimeout(() => {
         setToast((current) => (current?.id === toastId ? null : current));
       }, 3200);
 
-      // Visible parabolic fly-to-bag animation + floating "+1 kg" burst
-      if (!shouldReduceMotion && sourceRect && bagIconRef.current) {
-        const targetRect = bagIconRef.current.getBoundingClientRect();
-        const thumbHalf = 36;
-        const fromX = sourceRect.left + sourceRect.width / 2 - thumbHalf;
-        const fromY = sourceRect.top + sourceRect.height / 2 - thumbHalf;
-        const toX = targetRect.left + targetRect.width / 2 - thumbHalf;
-        const toY = targetRect.top + targetRect.height / 2 - thumbHalf;
-
-        // Arc peaks higher than the start/end for a natural curved throw
-        const arcX = fromX + (toX - fromX) * 0.42;
-        const arcY = Math.min(fromY, toY) - 90;
-
-        const effectId = Date.now() + Math.random();
-
-        setBursts((prev) => [
-          ...prev,
-          {
-            id: effectId,
-            x: sourceRect.left + sourceRect.width / 2,
-            y: sourceRect.top + sourceRect.height / 2,
-            quantity: safeQty,
-          },
-        ]);
-
-        setFlyingItems((prev) => [
-          ...prev,
-          {
-            id: effectId,
-            image: flavour.image,
-            quantity: safeQty,
-            fromX,
-            fromY,
-            arcX,
-            arcY,
-            toX,
-            toY,
-          },
-        ]);
-      } else {
-        setBagPulseKey((k) => k + 1);
+      // Rolling cart + product drop animation on screen
+      if (!shouldReduceMotion) {
+        if (dropTimerRef.current) clearTimeout(dropTimerRef.current);
+        const seqId = Date.now() + Math.random();
+        setCartDrop({
+          id: seqId,
+          image: flavour.image,
+          name: flavour.name,
+          quantity: safeQty,
+        });
+        dropTimerRef.current = setTimeout(() => {
+          setCartDrop((cur) => (cur?.id === seqId ? null : cur));
+        }, 1450);
       }
     },
     [shouldReduceMotion]
@@ -280,74 +241,150 @@ export function BagProvider({ children }: { children: ReactNode }) {
     <BagContext.Provider value={value}>
       {children}
 
-      {/* Floating "+1 kg" sparkle burst at the tapped product */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[70] overflow-hidden"
-      >
-        {bursts.map((burst) => (
-          <motion.div
-            key={`burst-${burst.id}`}
-            initial={{
-              x: burst.x - 36,
-              y: burst.y - 18,
-              scale: 0.6,
-              opacity: 1,
-            }}
-            animate={{
-              y: burst.y - 84,
-              scale: 1.15,
-              opacity: 0,
-            }}
-            transition={{ duration: 0.75, ease: EASE_ORGANIC }}
-            onAnimationComplete={() => {
-              setBursts((prev) => prev.filter((b) => b.id !== burst.id));
-            }}
-            className="inline-flex items-center gap-1 rounded-full bg-[#70452b] px-3 py-1 text-xs font-bold text-[#f6f2e7] shadow-lg ring-2 ring-[#f6f2e7]"
+      {/* On-screen Rolling Cart + Product Drop Animation */}
+      <AnimatePresence>
+        {cartDrop && (
+          <div
+            key={cartDrop.id}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center overflow-hidden px-4 sm:bottom-24"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#dce9d5]" />
-            +{burst.quantity} kg
-          </motion.div>
-        ))}
+            <motion.div
+              initial={{ x: -240, opacity: 0 }}
+              animate={{
+                x: [-240, 0, 0, 260],
+                opacity: [0, 1, 1, 0],
+              }}
+              transition={{
+                duration: 1.4,
+                times: [0, 0.25, 0.72, 1],
+                ease: EASE_ORGANIC,
+              }}
+              className="relative flex flex-col items-center"
+            >
+              {/* Product thumbnail dropping into the cart */}
+              <motion.div
+                initial={{ y: -96, scale: 0.9, rotate: -10, opacity: 0 }}
+                animate={{
+                  y: [-96, -24, 18],
+                  scale: [0.9, 1.08, 0.45],
+                  rotate: [-10, 6, 0],
+                  opacity: [0, 1, 0],
+                }}
+                transition={{
+                  duration: 0.62,
+                  delay: 0.22,
+                  times: [0, 0.45, 1],
+                  ease: EASE_ORGANIC,
+                }}
+                className="relative z-10 h-16 w-16 overflow-hidden rounded-2xl border-2 border-[#f6f8f1] bg-[#f4e8d2] shadow-xl ring-4 ring-[#c8832a]/40"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={cartDrop.image}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              </motion.div>
 
-        {/* Prominent parabolic flying product thumbnail */}
-        {flyingItems.map((fly) => (
-          <motion.div
-            key={`fly-${fly.id}`}
-            initial={{
-              x: fly.fromX,
-              y: fly.fromY,
-              scale: 0.85,
-              rotate: -6,
-              opacity: 1,
-            }}
-            animate={{
-              x: [fly.fromX, fly.arcX, fly.toX],
-              y: [fly.fromY, fly.arcY, fly.toY],
-              scale: [0.85, 1.15, 0.3],
-              rotate: [-6, 10, 0],
-              opacity: [1, 1, 0.85],
-            }}
-            transition={{
-              duration: 0.82,
-              times: [0, 0.45, 1],
-              ease: EASE_ORGANIC,
-            }}
-            onAnimationComplete={() => {
-              setFlyingItems((prev) => prev.filter((item) => item.id !== fly.id));
-              setBagPulseKey((k) => k + 1);
-            }}
-            className="relative h-[72px] w-[72px] overflow-hidden rounded-2xl border-2 border-[#f6f2e7] bg-[#f4e8d2] shadow-2xl ring-4 ring-[#b67332]/35 sm:h-20 sm:w-20"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={fly.image}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          </motion.div>
-        ))}
-      </div>
+              {/* "+N kg" Sparkle Pop when product lands */}
+              <motion.div
+                initial={{ y: 0, scale: 0.5, opacity: 0 }}
+                animate={{
+                  y: [-4, -34],
+                  scale: [0.6, 1.12, 1],
+                  opacity: [0, 1, 0],
+                }}
+                transition={{
+                  duration: 0.55,
+                  delay: 0.65,
+                  ease: EASE_ORGANIC,
+                }}
+                className="absolute top-0 z-20 inline-flex items-center gap-1 rounded-full bg-[#c8832a] px-2.5 py-0.5 text-[11px] font-bold text-[#1b1208] shadow-md"
+              >
+                <Sparkles className="h-3 w-3" />+{cartDrop.quantity} kg
+              </motion.div>
+
+              {/* Rolling Heritage Delivery Cart */}
+              <motion.div
+                animate={{
+                  y: [0, 0, 6, -3, 0],
+                }}
+                transition={{
+                  duration: 0.45,
+                  delay: 0.62,
+                  ease: EASE_ORGANIC,
+                }}
+                className="-mt-3 flex flex-col items-center rounded-2xl border border-[#1f3a2b]/15 bg-[#f6f8f1]/95 px-5 py-2.5 shadow-2xl"
+              >
+                <svg
+                  viewBox="0 0 120 68"
+                  className="h-14 w-24"
+                  fill="none"
+                >
+                  {/* Speed lines */}
+                  <path
+                    d="M4 26 H18 M8 36 H22"
+                    stroke="#c8832a"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  {/* Cart Basket */}
+                  <path
+                    d="M28 16 H96 L88 44 H36 Z"
+                    fill="#1f3a2b"
+                  />
+                  <path
+                    d="M34 22 H90 L85 38 H39 Z"
+                    fill="#dce9d5"
+                    fillOpacity="0.22"
+                  />
+                  {/* Handle */}
+                  <path
+                    d="M20 12 H28 L36 44"
+                    stroke="#4a2c14"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {/* Amber accent stripe */}
+                  <path
+                    d="M36 44 H88"
+                    stroke="#c8832a"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                  />
+                  {/* Spinning Wheels */}
+                  <motion.g
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 0.6,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                    style={{ originX: '44px', originY: '56px' }}
+                  >
+                    <circle cx="44" cy="56" r="7" fill="#4a2c14" />
+                    <circle cx="44" cy="56" r="2.5" fill="#f6f8f1" />
+                  </motion.g>
+                  <motion.g
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 0.6,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                    style={{ originX: '80px', originY: '56px' }}
+                  >
+                    <circle cx="80" cy="56" r="7" fill="#4a2c14" />
+                    <circle cx="80" cy="56" r="2.5" fill="#f6f8f1" />
+                  </motion.g>
+                </svg>
+              </motion.div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Confirmation Toast */}
       <AnimatePresence>
@@ -360,7 +397,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.28, ease: EASE_ORGANIC }}
-            className="fixed bottom-20 left-4 right-4 z-[60] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#70452b]/20 bg-[#28352a] px-4 py-3 text-[#f6f2e7] shadow-xl sm:bottom-6 sm:left-6 sm:right-auto"
+            className="fixed bottom-20 left-4 right-4 z-[60] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#1f3a2b]/20 bg-[#1f3a2b] px-4 py-3 text-[#f6f8f1] shadow-xl sm:bottom-6 sm:left-6 sm:right-auto"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#dce9d5]" />
@@ -368,7 +405,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
                 <p className="text-xs font-semibold text-[#dce9d5]">
                   Added to your bag
                 </p>
-                <p className="truncate text-xs text-[#f6f2e7]/90">
+                <p className="truncate text-xs text-[#f6f8f1]/90">
                   {toast.name} ({toast.quantity} kg)
                 </p>
               </div>
@@ -379,7 +416,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
                 setToast(null);
                 openBag();
               }}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[#dce9d5] px-3.5 py-1.5 text-xs font-bold text-[#28352a] transition-colors active:bg-white md:hover:bg-white"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[#c8832a] px-3.5 py-1.5 text-xs font-bold text-[#1b1208] transition-colors active:bg-[#b0711f] md:hover:bg-[#b0711f]"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               View Bag

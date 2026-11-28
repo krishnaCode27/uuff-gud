@@ -125,3 +125,43 @@
 {"timestamp":"01:26:21.514","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"01:28:00.258","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"01:34:29.520","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:35:24.146","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:35:24.845","source":"Browser","level":"WARN","message":"Image with src \"/images/products/pista.jpg\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold.\nRead more: https://nextjs.org/docs/app/api-reference/components/image#loading"}
+{"timestamp":"01:35:24.848","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mImage with src \\\"/images/products/pista.jpg\\\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\\\"eager\\\"` property if this image is above the fold.\\nRead more: https://nextjs.org/docs/app/api-reference/components/image#loading\\u001b[39m\""}
+{"timestamp":"01:35:28.736","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:35:31.700","source":"Server","level":"LOG","message":"✓ Compiled in 504ms"}
+{"timestamp":"01:35:32.368","source":"Server","level":"WARN","message":"⚠ Fast Refresh had to perform a full reload when ./src/components/bag/BagProvider.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload"}
+{"timestamp":"01:35:32.791","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:37:24.150","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
+{"timestamp":"01:37:24.151","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
+{"timestamp":"01:40:35.614","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:41:34.801","source":"Server","level":"LOG","message":"✓ Compiled in 187ms"}
+{"timestamp":"01:41:39.635","source":"Server","level":"LOG","message":"✓ Compiled in 111ms"}
+{"timestamp":"01:41:42.363","source":"Server","level":"LOG","message":"✓ Compiled in 189ms"}
+{"timestamp":"01:41:45.044","source":"Server","level":"LOG","message":"✓ Compiled in 149ms"}
+{"timestamp":"01:41:46.917","source":"Server","level":"LOG","message":"✓ Compiled in 128ms"}
+{"timestamp":"01:41:49.085","source":"Server","level":"LOG","message":"✓ Compiled in 158ms"}
+{"timestamp":"01:41:51.598","source":"Server","level":"LOG","message":"✓ Compiled in 366ms"}
+{"timestamp":"01:43:34.202","source":"Server","level":"LOG","message":"✓ Compiled in 85ms"}
+{"timestamp":"01:43:37.706","source":"Server","level":"LOG","message":"✓ Compiled in 122ms"}
+{"timestamp":"01:43:40.178","source":"Server","level":"LOG","message":"✓ Compiled in 87ms"}
+{"timestamp":"01:43:47.476","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:45:33.698","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:50:43.278","source":"Server","level":"LOG","message":"✓ Compiled in 406ms"}
+{"timestamp":"01:50:48.944","source":"Server","level":"LOG","message":"✓ Compiled in 235ms"}
+{"timestamp":"01:50:52.066","source":"Server","level":"LOG","message":"✓ Compiled in 295ms"}
+{"timestamp":"01:52:29.213","source":"Server","level":"LOG","message":"✓ Compiled in 751ms"}
+{"timestamp":"01:52:34.471","source":"Server","level":"LOG","message":"✓ Compiled in 1414ms"}
+{"timestamp":"01:52:38.639","source":"Server","level":"LOG","message":"✓ Compiled in 366ms"}
+{"timestamp":"01:52:43.326","source":"Server","level":"LOG","message":"✓ Compiled in 1518ms"}
+{"timestamp":"01:54:54.385","source":"Server","level":"LOG","message":"✓ Compiled in 285ms"}
+{"timestamp":"01:54:56.983","source":"Server","level":"LOG","message":"✓ Compiled in 182ms"}
+{"timestamp":"01:55:00.488","source":"Server","level":"LOG","message":"✓ Compiled in 99ms"}
+{"timestamp":"01:55:03.236","source":"Server","level":"LOG","message":"✓ Compiled in 322ms"}
+{"timestamp":"01:55:18.379","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:56:29.411","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
+{"timestamp":"01:56:29.510","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
+{"timestamp":"01:57:37.120","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:57:40.076","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
+{"timestamp":"01:57:40.136","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
+{"timestamp":"02:01:14.352","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

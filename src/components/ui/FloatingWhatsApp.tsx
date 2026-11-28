@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, ShoppingBag, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { EASE_ORGANIC } from '@/components/motion/MotionPrimitives';
@@ -17,6 +18,7 @@ const GENERAL_WHATSAPP_MESSAGE = [
 ].join('\n');
 
 export function FloatingWhatsApp() {
+  const pathname = usePathname();
   const [showSetupHint, setShowSetupHint] = useState(false);
   const { isBagOpen, openBag, totalItems } = useBag();
 
@@ -35,7 +37,11 @@ export function FloatingWhatsApp() {
   }
 
   return (
-    <div className="fixed bottom-20 right-3 z-40 flex flex-col items-end gap-2.5 pb-[env(safe-area-inset-bottom)] sm:right-6 md:bottom-6">
+    <div
+      className={`fixed bottom-20 right-3 z-40 flex-col items-end gap-2.5 pb-[env(safe-area-inset-bottom)] sm:right-6 md:bottom-6 ${
+        pathname === '/' ? 'hidden md:flex' : 'flex'
+      }`}
+    >
       <AnimatePresence>
         {showSetupHint && (
           <motion.div

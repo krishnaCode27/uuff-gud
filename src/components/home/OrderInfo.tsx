@@ -1,9 +1,12 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { OrderForm } from '@/components/order/OrderForm';
 import { site } from '@/data/site';
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 const ORDER_STEPS = [
   {
@@ -36,20 +39,31 @@ export function OrderInfo() {
   return (
     <section
       id="order"
-      className="section-pad scroll-mt-16 bg-[#dce9d5]/55 pb-24 md:pb-24"
+      className="section-pad scroll-mt-16 bg-[#dce9d5]/55"
     >
       <div className="mx-auto max-w-4xl">
-        <h2 className="text-[#1f3a2b]">How to Order</h2>
-        <p className="mt-4 text-base text-[#4d5f53]">
-          Share your full name, mobile number, flavour, quantity, complete
-          address, city, state and PIN code.
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, ease }}
+        >
+          <h2 className="text-[#1f3a2b]">How to Order</h2>
+          <p className="mt-4 text-sm text-[#4d5f53] sm:text-base">
+            Share your full name, mobile number, flavour, quantity, complete
+            address, city, state and PIN code.
+          </p>
+        </motion.div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
-          {ORDER_STEPS.map(({ step, title, description }) => (
-            <div
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+          {ORDER_STEPS.map(({ step, title, description }, idx) => (
+            <motion.div
               key={step}
-              className="rounded-2xl border border-[#1f3a2b]/12 bg-white p-5"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: idx * 0.08, ease }}
+              className="rounded-2xl border border-[#1f3a2b]/12 bg-white p-5 shadow-xs transition-transform duration-300 md:hover:-translate-y-1"
             >
               <span className="text-sm font-semibold text-[#c8832a]">
                 {step}
@@ -60,11 +74,17 @@ export function OrderInfo() {
               <p className="mt-2 text-sm leading-relaxed text-[#4d5f53]">
                 {description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-[#1f3a2b]/12 bg-white p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, delay: 0.12, ease }}
+          className="mt-8 rounded-2xl border border-[#1f3a2b]/12 bg-white p-5 shadow-xs sm:p-6"
+        >
           <h3 className="font-display text-xl font-medium text-[#1f3a2b]">
             Order policy
           </h3>
@@ -81,12 +101,12 @@ export function OrderInfo() {
             </li>
           </ul>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-amber"
+              className="btn btn-amber w-full sm:w-auto"
             >
               <MessageCircle className="h-4 w-4" />
               Order on WhatsApp
@@ -94,31 +114,26 @@ export function OrderInfo() {
             <button
               type="button"
               onClick={() => setShowComposer((prev) => !prev)}
-              className="btn"
+              className="btn w-full sm:w-auto"
             >
               {showComposer ? 'Hide Order Form' : 'Prepare Order Summary'}
             </button>
           </div>
-        </div>
+        </motion.div>
 
-        {showComposer && (
-          <div className="mt-4">
-            <OrderForm />
-          </div>
-        )}
-      </div>
-
-      {/* Sticky mobile Order on WhatsApp bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#1f3a2b]/15 bg-[#f6f8f1]/95 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:hidden">
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-amber w-full"
-        >
-          <MessageCircle className="h-4 w-4" />
-          Order on WhatsApp
-        </a>
+        <AnimatePresence initial={false}>
+          {showComposer && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease }}
+              className="mt-4 overflow-hidden"
+            >
+              <OrderForm />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Hanken_Grotesk } from 'next/font/google';
 import { BagDrawer } from '@/components/bag/BagDrawer';
 import { BagProvider } from '@/components/bag/BagProvider';
+import { MobileBottomBar } from '@/components/layout/MobileBottomBar';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { FloatingWhatsApp } from '@/components/ui/FloatingWhatsApp';
 import './globals.css';
@@ -72,6 +73,7 @@ export default function RootLayout({
           <BagProvider>
             {children}
             <BagDrawer />
+            <MobileBottomBar />
             <FloatingWhatsApp />
           </BagProvider>
         </MotionProvider>

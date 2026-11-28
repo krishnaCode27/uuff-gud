@@ -1,10 +1,19 @@
+'use client';
+
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { site } from '@/data/site';
 
 export function Footer() {
   return (
-    <footer className="bg-[#4a2c14] px-6 py-12 text-[#f6f8f1]">
+    <motion.footer
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6 }}
+      className="bg-[#4a2c14] px-5 pb-24 pt-12 text-[#f6f8f1] sm:px-6 md:pb-12"
+    >
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
@@ -46,6 +55,6 @@ export function Footer() {
           </Link>
         </nav>
       </div>
-    </footer>
+    </motion.footer>
   );
 }
