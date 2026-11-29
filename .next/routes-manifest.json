@@ -19,6 +19,14 @@
       "source": "/(.*)",
       "headers": [
         {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
           "key": "X-Frame-Options",
           "value": "DENY"
         },
@@ -74,6 +82,14 @@
       "namedRegex": "^/api/orders/(?<nxtPorderId>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/orders/[orderId]/refresh-qr",
+      "regex": "^/api/orders/([^/]+?)/refresh\\-qr(?:/)?$",
+      "routeKeys": {
+        "nxtPorderId": "nxtPorderId"
+      },
+      "namedRegex": "^/api/orders/(?<nxtPorderId>[^/]+?)/refresh\\-qr(?:/)?$"
+    },
+    {
       "page": "/payment/[orderId]",
       "regex": "^/payment/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -120,6 +136,18 @@
       "regex": "^/api/admin/login(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/login(?:/)?$"
+    },
+    {
+      "page": "/api/admin/payment-settings",
+      "regex": "^/api/admin/payment\\-settings(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/payment\\-settings(?:/)?$"
+    },
+    {
+      "page": "/api/admin/payment-settings/qr",
+      "regex": "^/api/admin/payment\\-settings/qr(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/payment\\-settings/qr(?:/)?$"
     },
     {
       "page": "/api/admin/payments",

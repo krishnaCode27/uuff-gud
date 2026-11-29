@@ -4,8 +4,9 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { PaymentClient } from '@/components/payment/PaymentClient';
 import { site } from '@/data/site';
-import { paymentConfig } from '@/lib/payment/config';
-import { getOrderById } from '@/lib/payment/store';
+import QRCode from 'qrcode';
+import { buildUpiPaymentUri, paymentConfig } from '@/lib/payment/config';
+import { getOrderById, getPaymentSettings } from '@/lib/payment/store';
 
 export const metadata: Metadata = {
   title: `UPI Payment | ${site.brand} – ${site.tagline}`,
@@ -25,6 +26,19 @@ export default async function PaymentPage({
   if (!order) {
     notFound();
   }
+
+  const settings = await getPaymentSettings();
+  const upiUri = buildUpiPaymentUri({
+    upiId: settings.upiId,
+    payeeName: settings.payeeName,
+    amount: order.totalAmount,
+    orderId: order.orderId,
+  });
+  const upiQrImage = await QRCode.toDataURL(upiUri, {
+    errorCorrectionLevel: 'M',
+    margin: 2,
+    width: 420,
+  });
 
   const rawUtr = order.paymentSubmission?.utr ?? null;
   const maskedUtr =
@@ -52,8 +66,11 @@ export default async function PaymentPage({
             submittedUtr: maskedUtr,
             verifiedAt: order.verifiedAt,
           }}
-          upiQrImage={paymentConfig.upiQrImage}
-          upiId={paymentConfig.upiId}
+          upiQrImage={upiQrImage}
+          upiId={settings.upiId}
+          payeeName={settings.payeeName}
+          upiUri={upiUri}
+          qrReference={order.orderId}
           qrSeconds={paymentConfig.qrSessionSeconds}
         />
       </main>

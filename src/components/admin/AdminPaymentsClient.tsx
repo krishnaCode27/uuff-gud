@@ -8,10 +8,11 @@ import {
   LogOut,
   RefreshCw,
   ShieldCheck,
+  Upload,
   X,
   XCircle,
 } from 'lucide-react';
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { AuditLogEntry, OrderRecord } from '@/lib/payment/types';
 
 interface AdminPaymentsClientProps {
@@ -44,6 +45,13 @@ export function AdminPaymentsClient({
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
   const [zoomScreenshot, setZoomScreenshot] = useState<string | null>(null);
+  const [upiId, setUpiId] = useState('');
+  const [payeeName, setPayeeName] = useState('');
+  const [merchantQr, setMerchantQr] = useState<File | null>(null);
+  const [hasMerchantQr, setHasMerchantQr] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsMessage, setSettingsMessage] = useState('');
+  const [settingsError, setSettingsError] = useState('');
 
   const fetchPayments = useCallback(async () => {
     setLoading(true);
@@ -66,6 +74,40 @@ export function AdminPaymentsClient({
     }
   }, []);
 
+  const fetchPaymentSettings = useCallback(async () => {
+    const res = await fetch('/api/admin/payment-settings', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = (await res.json()) as {
+      upiId: string;
+      payeeName: string;
+      hasQr: boolean;
+    };
+    setUpiId(data.upiId);
+    setPayeeName(data.payeeName);
+    setHasMerchantQr(data.hasQr);
+  }, []);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    fetch('/api/admin/payment-settings', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: { upiId: string; payeeName: string; hasQr: boolean } | null
+        ) => {
+          if (!active || !data) return;
+          setUpiId(data.upiId);
+          setPayeeName(data.payeeName);
+          setHasMerchantQr(data.hasQr);
+        }
+      )
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [authenticated]);
+
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setLoginError('');
@@ -83,11 +125,43 @@ export function AdminPaymentsClient({
       }
       setPassword('');
       setAuthenticated(true);
-      await fetchPayments();
+      await Promise.all([fetchPayments(), fetchPaymentSettings()]);
     } catch {
       setLoginError('Network error during login.');
     } finally {
       setLoggingIn(false);
+    }
+  }
+
+  async function handleSavePaymentSettings(e: FormEvent) {
+    e.preventDefault();
+    setSettingsError('');
+    setSettingsMessage('');
+    setSavingSettings(true);
+    try {
+      const form = new FormData();
+      form.set('upiId', upiId.trim());
+      form.set('payeeName', payeeName.trim());
+      if (merchantQr) form.set('qr', merchantQr);
+      const res = await fetch('/api/admin/payment-settings', {
+        method: 'POST',
+        body: form,
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        hasQr?: boolean;
+      };
+      if (!res.ok) {
+        setSettingsError(data.error ?? 'Could not save payment settings.');
+        return;
+      }
+      setHasMerchantQr(Boolean(data.hasQr));
+      setMerchantQr(null);
+      setSettingsMessage('UPI payment settings saved. New orders will use these details.');
+    } catch {
+      setSettingsError('Network error while saving settings.');
+    } finally {
+      setSavingSettings(false);
     }
   }
 
@@ -226,6 +300,80 @@ export function AdminPaymentsClient({
           </button>
         </div>
       </div>
+
+      <form
+        onSubmit={handleSavePaymentSettings}
+        className="mt-6 rounded-2xl border border-[#70452b]/15 bg-white/95 p-4 shadow-xs sm:p-6"
+      >
+        <div>
+          <h2 className="font-display text-lg font-semibold text-[#28352a]">
+            UPI payment setup
+          </h2>
+          <p className="mt-1 text-xs text-[#5a6658]">
+            New order QR codes include the final cart amount and a unique order reference.
+          </p>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-semibold text-[#28352a]">
+            UPI ID *
+            <input
+              value={upiId}
+              onChange={(e) => setUpiId(e.target.value)}
+              placeholder="yourname@bank"
+              autoComplete="off"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#70452b]"
+              required
+            />
+          </label>
+          <label className="block text-xs font-semibold text-[#28352a]">
+            Payee name *
+            <input
+              value={payeeName}
+              onChange={(e) => setPayeeName(e.target.value)}
+              maxLength={60}
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#70452b]"
+              required
+            />
+          </label>
+          <label className="block text-xs font-semibold text-[#28352a] sm:col-span-2">
+            Upload merchant QR image (optional)
+            <span className="mt-1.5 flex min-h-[44px] items-center gap-2 rounded-xl border border-dashed border-[#70452b]/30 bg-[#f6f2e7]/60 px-3.5 py-2 text-sm font-normal text-[#5a6658]">
+              <Upload className="h-4 w-4 shrink-0 text-[#70452b]" />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => setMerchantQr(e.target.files?.[0] ?? null)}
+                className="min-w-0 flex-1 text-xs"
+              />
+            </span>
+            <span className="mt-1 block font-normal text-[#5a6658]">
+              {merchantQr?.name ?? (hasMerchantQr ? 'Merchant QR reference is configured.' : 'JPG, PNG, or WebP · max 5 MB.')}
+            </span>
+          </label>
+        </div>
+        {hasMerchantQr && !merchantQr && (
+          <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#f6f2e7] p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/api/admin/payment-settings/qr"
+              alt="Saved merchant UPI QR reference"
+              className="h-20 w-20 rounded-lg bg-white object-contain p-1"
+            />
+            <p className="text-xs text-[#5a6658]">
+              Merchant QR reference. Customer checkouts use a fresh QR with the amount and order reference encoded from the UPI ID above.
+            </p>
+          </div>
+        )}
+        {settingsError && <p className="mt-3 text-xs font-semibold text-red-700" role="alert">{settingsError}</p>}
+        {settingsMessage && <p className="mt-3 text-xs font-semibold text-[#2f6f44]" role="status">{settingsMessage}</p>}
+        <button
+          type="submit"
+          disabled={savingSettings}
+          className="mt-4 inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#70452b] px-5 py-2 text-xs font-semibold text-[#f6f2e7] disabled:opacity-50"
+        >
+          {savingSettings ? 'Saving…' : 'Save UPI setup'}
+        </button>
+      </form>
 
       {/* Summary Tabs */}
       <div className="mt-6 flex flex-wrap gap-2">

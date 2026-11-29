@@ -1314,18 +1314,14 @@ function Button({ children, href, onClick, type = 'button', variant = 'primary',
 "use strict";
 
 __turbopack_context__.s([
+    "buildUpiPaymentUri",
+    ()=>buildUpiPaymentUri,
     "calculateCourierCharges",
     ()=>calculateCourierCharges,
     "paymentConfig",
     ()=>paymentConfig
 ]);
 const paymentConfig = {
-    /**
-   * Central UPI QR image path. Replace the file in public/images/payment/
-   * or update this path to change the QR across the checkout & payment flow.
-   */ upiQrImage: '/images/payment/upi-qr.jpg',
-    /** Optional UPI ID shown with a Copy button on the payment page. */ upiId: 'vivek.2780@ptyes',
-    payeeName: 'UUFFF – Dil Se Delicious',
     qrSessionSeconds: 60,
     maxScreenshotBytes: 5 * 1024 * 1024,
     allowedMimeTypes: [
@@ -1334,6 +1330,17 @@ const paymentConfig = {
         'image/webp'
     ]
 };
+function buildUpiPaymentUri({ upiId, payeeName, amount, orderId }) {
+    const params = new URLSearchParams({
+        pa: upiId,
+        pn: payeeName,
+        am: amount.toFixed(2),
+        cu: 'INR',
+        tr: orderId,
+        tn: `UUFFF order ${orderId}`
+    });
+    return `upi://pay?${params.toString()}`;
+}
 function calculateCourierCharges(state, totalKg) {
     const safeKg = Math.max(1, Math.round(totalKg));
     const normalizedState = state.trim().toLowerCase();

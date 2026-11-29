@@ -6,19 +6,44 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 function getSessionSecret(): string | null {
   const secret =
-    process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.ADMIN_PASSWORD_HASH ||
+    process.env.ADMIN_PASSWORD ||
+    '';
   return secret.length > 0 ? secret : null;
 }
 
 export function isAdminPasswordConfigured(): boolean {
   return Boolean(
-    process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length > 0
+    (process.env.ADMIN_PASSWORD_HASH &&
+      process.env.ADMIN_PASSWORD_HASH.includes(':')) ||
+      (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length > 0)
   );
 }
 
+/**
+ * Verifies admin password against either scrypt-hashed ADMIN_PASSWORD_HASH (`salt:hex`)
+ * or fallback ADMIN_PASSWORD using constant-time comparison.
+ */
 export function verifyAdminPassword(candidate: string): boolean {
+  if (!candidate) return false;
+
+  const hashed = process.env.ADMIN_PASSWORD_HASH;
+  if (hashed && hashed.includes(':')) {
+    const [salt, keyHex] = hashed.split(':');
+    if (!salt || !keyHex) return false;
+    try {
+      const derived = crypto.scryptSync(candidate, salt, 64);
+      const expected = Buffer.from(keyHex, 'hex');
+      if (derived.length !== expected.length) return false;
+      return crypto.timingSafeEqual(derived, expected);
+    } catch {
+      return false;
+    }
+  }
+
   const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || !candidate) return false;
+  if (!expected) return false;
   const a = Buffer.from(candidate, 'utf8');
   const b = Buffer.from(expected, 'utf8');
   if (a.length !== b.length) return false;
@@ -30,7 +55,7 @@ export function createAdminSessionToken(): string {
   if (!secret) {
     throw new Error('Admin session secret is not configured.');
   }
-  const payload = `admin:${Date.now()}`;
+  const payload = `admin:${Date.now()}:${crypto.randomBytes(8).toString('hex')}`;
   const sig = crypto.createHmac('sha256', secret).update(payload).digest('hex');
   return `${payload}.${sig}`;
 }
@@ -45,9 +70,8 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
   const payload = token.slice(0, dotIdx);
   const sig = token.slice(dotIdx + 1);
 
-  // Enforce server-side session expiration
   const parts = payload.split(':');
-  if (parts.length !== 2 || parts[0] !== 'admin') return false;
+  if (parts.length < 2 || parts[0] !== 'admin') return false;
   const issuedAt = Number(parts[1]);
   if (!Number.isFinite(issuedAt)) return false;
   const age = Date.now() - issuedAt;
@@ -71,7 +95,7 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 }
 
 /**
- * Basic CSRF protection: when an Origin header is present, verify it matches the Host header.
+ * CSRF protection: when an Origin header is present, verify it matches the Host header.
  */
 export function isSameOriginRequest(req: Request): boolean {
   const origin = req.headers.get('origin');

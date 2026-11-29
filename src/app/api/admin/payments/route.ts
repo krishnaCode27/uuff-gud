@@ -12,6 +12,9 @@ export async function GET() {
     listAuditLogs(),
   ]);
 
-  return NextResponse.json({ orders, auditLogs });
+  return NextResponse.json(
+    { orders, auditLogs },
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }
 

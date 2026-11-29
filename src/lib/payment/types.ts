@@ -60,6 +60,7 @@ export interface OrderRecord {
   createdAt: string;
   updatedAt: string;
   verifiedAt: string | null;
+  qrSessionExpiresAt?: string;
 }
 
 export interface AuditLogEntry {

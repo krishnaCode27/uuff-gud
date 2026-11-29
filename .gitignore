@@ -5,6 +5,7 @@ node_modules/
 .next/
 out/
 build/
+.tmp-test-build/
 tsconfig.tsbuildinfo
 
 # Local environment secrets (ADMIN_PASSWORD, ADMIN_SESSION_SECRET, etc.)

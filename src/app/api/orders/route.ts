@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getFlavourBySlug } from '@/data/products';
 import { isSameOriginRequest } from '@/lib/payment/auth';
-import { calculateCourierCharges } from '@/lib/payment/config';
+import { calculateCourierCharges, paymentConfig } from '@/lib/payment/config';
 import {
   appendAuditLog,
   checkOrderRateLimit,
@@ -30,6 +30,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
     }
 
+    const contentLength = Number(req.headers.get('content-length') || 0);
+    if (contentLength > 64 * 1024) {
+      return NextResponse.json(
+        { error: 'Request payload too large.' },
+        { status: 413 }
+      );
+    }
+
     const ip =
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
     if (!checkOrderRateLimit(ip)) {
@@ -42,14 +50,17 @@ export async function POST(req: Request) {
     const body = (await req.json()) as CreateOrderBody;
 
     const idempotencyKey = body.idempotencyKey?.trim();
-    if (!idempotencyKey || idempotencyKey.length < 8) {
+    if (
+      !idempotencyKey ||
+      idempotencyKey.length < 8 ||
+      idempotencyKey.length > 80
+    ) {
       return NextResponse.json(
-        { error: 'Missing idempotency key.' },
+        { error: 'Missing or invalid idempotency key.' },
         { status: 400 }
       );
     }
 
-    // Prevent duplicate order creation on double-clicks or retries
     const existing = await findOrderByIdempotencyKey(idempotencyKey);
     if (existing) {
       return NextResponse.json({
@@ -61,9 +72,13 @@ export async function POST(req: Request) {
     }
 
     const rawItems = body.items ?? [];
-    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    if (
+      !Array.isArray(rawItems) ||
+      rawItems.length === 0 ||
+      rawItems.length > 20
+    ) {
       return NextResponse.json(
-        { error: 'Your bag is empty.' },
+        { error: 'Your bag must contain between 1 and 20 items.' },
         { status: 400 }
       );
     }
@@ -72,7 +87,10 @@ export async function POST(req: Request) {
     const resolvedItems: OrderItemRecord[] = [];
     for (const entry of rawItems) {
       const flavour = getFlavourBySlug(String(entry.slug ?? ''));
-      const qty = Math.max(1, Math.min(50, Math.round(Number(entry.quantity) || 0)));
+      const qty = Math.max(
+        1,
+        Math.min(50, Math.round(Number(entry.quantity) || 0))
+      );
       if (!flavour || qty < 1) {
         return NextResponse.json(
           { error: 'Invalid product or quantity.' },
@@ -90,17 +108,28 @@ export async function POST(req: Request) {
 
     const c = body.customer ?? {};
     const name = c.name?.trim() ?? '';
-    const phone = c.phone?.trim() ?? '';
+    const phone = c.phone?.trim().replace(/[\s-]/g, '') ?? '';
     const address = c.address?.trim() ?? '';
     const city = c.city?.trim() ?? '';
     const state = c.state?.trim() ?? '';
     const pin = c.pin?.trim() ?? '';
 
-    if (!name || !phone || !address || !city || !state || !/^\d{6}$/.test(pin)) {
+    if (
+      !name ||
+      name.length > 80 ||
+      !/^(?:\+?91)?[6-9]\d{9}$/.test(phone) ||
+      !address ||
+      address.length > 250 ||
+      !city ||
+      city.length > 60 ||
+      !state ||
+      state.length > 60 ||
+      !/^\d{6}$/.test(pin)
+    ) {
       return NextResponse.json(
         {
           error:
-            'Please provide valid name, phone, address, city, state, and 6-digit PIN code.',
+            'Please provide valid name, Indian mobile number, address, city, state, and 6-digit PIN code.',
         },
         { status: 400 }
       );
@@ -111,7 +140,11 @@ export async function POST(req: Request) {
     const courierCharges = calculateCourierCharges(state, totalKg);
     const totalAmount = subtotal + courierCharges;
 
-    const now = new Date().toISOString();
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    const qrSessionExpiresAt = new Date(
+      nowMs + paymentConfig.qrSessionSeconds * 1000
+    ).toISOString();
     const orderId = generateOrderId();
 
     const order: OrderRecord = {
@@ -131,6 +164,7 @@ export async function POST(req: Request) {
       createdAt: now,
       updatedAt: now,
       verifiedAt: null,
+      qrSessionExpiresAt,
     };
 
     await saveOrder(order);
@@ -157,4 +191,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

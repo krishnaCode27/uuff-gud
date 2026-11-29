@@ -7,6 +7,19 @@ const DATA_DIR = path.join(process.cwd(), '.data');
 const SCREENSHOTS_DIR = path.join(DATA_DIR, 'screenshots');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const AUDIT_FILE = path.join(DATA_DIR, 'audit.json');
+const PAYMENT_SETTINGS_FILE = path.join(DATA_DIR, 'payment-settings.json');
+
+export interface PaymentSettings {
+  upiId: string;
+  payeeName: string;
+  qrFilename: string | null;
+}
+
+const DEFAULT_PAYMENT_SETTINGS: PaymentSettings = {
+  upiId: process.env.UPI_ID || 'vivek.2780@ptyes',
+  payeeName: process.env.UPI_PAYEE_NAME || 'Vivek Sharma',
+  qrFilename: 'merchant-qr-default.jpg',
+};
 
 // Sliding-window rate limiters (per IP)
 const rateBuckets = new Map<string, number[]>();
@@ -39,6 +52,20 @@ export function checkOrderRateLimit(ip: string): boolean {
 
 export function checkAdminLoginRateLimit(ip: string): boolean {
   return checkRateLimit(`admin_login:${ip}`, 5, 15 * 60 * 1000);
+}
+
+export function checkOrderLookupRateLimit(ip: string): boolean {
+  return checkRateLimit(`order_lookup:${ip}`, 30, 10 * 60 * 1000);
+}
+
+export function maskCustomerName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'Customer';
+  return parts
+    .map((p, idx) =>
+      idx === 0 ? p : `${p[0]}${'*'.repeat(Math.min(4, Math.max(2, p.length - 1)))}`
+    )
+    .join(' ');
 }
 
 // Serialize JSON file writes in-process to prevent concurrent read-modify-write races
@@ -162,6 +189,56 @@ export async function listAuditLogs(): Promise<AuditLogEntry[]> {
   return readJsonFile<AuditLogEntry[]>(AUDIT_FILE, []);
 }
 
+export async function getPaymentSettings(): Promise<PaymentSettings> {
+  const settings = await readJsonFile<Partial<PaymentSettings>>(
+    PAYMENT_SETTINGS_FILE,
+    {}
+  );
+  return {
+    upiId: settings.upiId || DEFAULT_PAYMENT_SETTINGS.upiId,
+    payeeName: settings.payeeName || DEFAULT_PAYMENT_SETTINGS.payeeName,
+    qrFilename: settings.qrFilename ?? DEFAULT_PAYMENT_SETTINGS.qrFilename,
+  };
+}
+
+export async function savePaymentSettings(
+  settings: PaymentSettings
+): Promise<void> {
+  return withWriteLock(() =>
+    writeJsonFileAtomic(PAYMENT_SETTINGS_FILE, settings)
+  );
+}
+
+export async function saveMerchantQrFile(
+  extension: string,
+  buffer: Buffer
+): Promise<string> {
+  await ensureStorageDirs();
+  const filename = `merchant-qr-${crypto.randomUUID()}.${extension}`;
+  await fs.writeFile(path.join(DATA_DIR, filename), buffer, { flag: 'wx' });
+  return filename;
+}
+
+export async function readMerchantQrFile(filename: string): Promise<Buffer | null> {
+  if (filename === 'merchant-qr-default.jpg') {
+    try {
+      return await fs.readFile(
+        path.join(process.cwd(), 'public', 'images', 'payment', 'merchant-qr.jpg')
+      );
+    } catch {
+      return null;
+    }
+  }
+  if (!/^merchant-qr-[0-9a-f-]{36}\.(jpg|png|webp)$/.test(filename)) {
+    return null;
+  }
+  try {
+    return await fs.readFile(path.join(DATA_DIR, filename));
+  } catch {
+    return null;
+  }
+}
+
 export async function appendAuditLog(
   action: string,
   actor: AuditLogEntry['actor'],
@@ -188,6 +265,6 @@ export function generateOrderId(): string {
     2,
     '0'
   )}${String(d.getDate()).padStart(2, '0')}`;
-  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
+  const rand = crypto.randomBytes(8).toString('hex').toUpperCase();
   return `UUFFF-${datePart}-${rand}`;
 }

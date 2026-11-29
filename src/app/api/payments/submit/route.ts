@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { isSameOriginRequest } from '@/lib/payment/auth';
+import { paymentConfig } from '@/lib/payment/config';
 import { validateScreenshotBuffer } from '@/lib/payment/imageValidation';
 import { analyzePaymentScreenshot } from '@/lib/payment/ocr';
 import {
@@ -11,8 +13,22 @@ import {
   saveScreenshotFile,
 } from '@/lib/payment/store';
 
+export const runtime = 'nodejs';
+
 export async function POST(req: Request) {
   try {
+    if (!isSameOriginRequest(req)) {
+      return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+    }
+
+    const contentLength = Number(req.headers.get('content-length') || 0);
+    if (contentLength > 6 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: 'Upload payload exceeds the 5 MB limit.' },
+        { status: 413 }
+      );
+    }
+
     const ip =
       req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
     if (!checkUploadRateLimit(ip)) {
@@ -28,12 +44,11 @@ export async function POST(req: Request) {
     const formData = await req.formData();
     const orderId = String(formData.get('orderId') ?? '').trim();
     const utr = String(formData.get('utr') ?? '').trim();
-    const ocrText = String(formData.get('ocrText') ?? '').trim();
     const file = formData.get('screenshot');
 
-    if (!orderId) {
+    if (!orderId || orderId.length > 64) {
       return NextResponse.json(
-        { error: 'Order ID is required.' },
+        { error: 'Valid Order ID is required.' },
         { status: 400 }
       );
     }
@@ -61,6 +76,20 @@ export async function POST(req: Request) {
         },
         { status: 409 }
       );
+    }
+
+    // Server-side QR display session check (with 60s grace window for slow mobile uploads)
+    if (order.qrSessionExpiresAt) {
+      const expiresMs = Date.parse(order.qrSessionExpiresAt);
+      if (Number.isFinite(expiresMs) && Date.now() > expiresMs + 60_000) {
+        return NextResponse.json(
+          {
+            error:
+              'QR session expired. Please click Regenerate QR and try submitting again.',
+          },
+          { status: 410 }
+        );
+      }
     }
 
     if (!/^[A-Za-z0-9-]{6,32}$/.test(utr)) {
@@ -96,6 +125,13 @@ export async function POST(req: Request) {
       );
     }
 
+    if (file.size === 0 || file.size > paymentConfig.maxScreenshotBytes) {
+      return NextResponse.json(
+        { error: 'Screenshot must be between 1 byte and 5 MB.' },
+        { status: 400 }
+      );
+    }
+
     const arrayBuf = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuf);
     const validated = validateScreenshotBuffer(buffer);
@@ -114,7 +150,7 @@ export async function POST(req: Request) {
       imageWidth: validated.data.width,
       imageHeight: validated.data.height,
       isDuplicateScreenshot,
-      ocrText: ocrText || null,
+      ocrText: null,
     });
 
     const filename = await saveScreenshotFile(
@@ -164,4 +200,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

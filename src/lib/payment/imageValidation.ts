@@ -109,6 +109,18 @@ export function validateScreenshotBuffer(
         ? parseJpegDimensions(buf)
         : null;
 
+  if (dims) {
+    if (dims.width <= 0 || dims.height <= 0) {
+      return { ok: false, error: 'Invalid image dimensions.' };
+    }
+    if (dims.width > 8000 || dims.height > 8000) {
+      return {
+        ok: false,
+        error: 'Image dimensions exceed the maximum allowed 8000x8000 pixels.',
+      };
+    }
+  }
+
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
 
   return {

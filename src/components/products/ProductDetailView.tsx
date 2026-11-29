@@ -305,17 +305,25 @@ export function ProductDetailView({
 
           {/* Right: Product Information & Purchase Actions */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#dce9d5] py-1 pl-1.5 pr-3.5 text-xs font-semibold uppercase tracking-wider text-[#28352a]">
-              <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-[#70452b]/20 bg-[#f6f2e7]">
-                <Image
-                  src={site.logo}
-                  alt={`${site.brand} logo`}
-                  fill
-                  sizes="20px"
-                  className="object-cover"
-                />
-              </span>
-              {site.brand} – {site.tagline}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#dce9d5] py-1 pl-1.5 pr-3.5 text-xs font-semibold uppercase tracking-wider text-[#28352a]">
+                <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-[#70452b]/20 bg-[#f6f2e7]">
+                  <Image
+                    src={site.logo}
+                    alt={`${site.brand} logo`}
+                    fill
+                    sizes="20px"
+                    className="object-cover"
+                  />
+                </span>
+                {site.brand} – {site.tagline}
+              </div>
+
+              {(product.slug === 'pista' || product.slug === 'badam') && (
+                <span className="inline-flex items-center rounded-full bg-[#c8832a] px-3 py-1 text-xs font-bold text-[#1b1208] shadow-xs">
+                  ★ Bestseller
+                </span>
+              )}
             </div>
 
             <h1 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight text-[#28352a] sm:text-3xl md:text-4xl">

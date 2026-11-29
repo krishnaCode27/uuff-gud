@@ -1,16 +1,30 @@
 export const paymentConfig = {
-  /**
-   * Central UPI QR image path. Replace the file in public/images/payment/
-   * or update this path to change the QR across the checkout & payment flow.
-   */
-  upiQrImage: '/images/payment/upi-qr.jpg',
-  /** Optional UPI ID shown with a Copy button on the payment page. */
-  upiId: 'vivek.2780@ptyes',
-  payeeName: 'UUFFF – Dil Se Delicious',
   qrSessionSeconds: 60,
   maxScreenshotBytes: 5 * 1024 * 1024, // 5 MB
   allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'] as const,
 } as const;
+
+export function buildUpiPaymentUri({
+  upiId,
+  payeeName,
+  amount,
+  orderId,
+}: {
+  upiId: string;
+  payeeName: string;
+  amount: number;
+  orderId: string;
+}): string {
+  const params = new URLSearchParams({
+    pa: upiId,
+    pn: payeeName,
+    am: amount.toFixed(2),
+    cu: 'INR',
+    tr: orderId,
+    tn: `UUFFF order ${orderId}`,
+  });
+  return `upi://pay?${params.toString()}`;
+}
 
 /**
  * Calculates courier charges separately based on delivery state and total weight (kg).

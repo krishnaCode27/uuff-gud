@@ -9,10 +9,10 @@ import type { Flavour } from '@/data/products';
 
 const FLAVOUR_TAGS: Record<string, string> = {
   original: 'Pure Classic',
-  badam: 'Almond Rich',
+  badam: '★ Bestseller',
   kaju: 'Buttery Cashew',
   akhrot: 'Omega-3 Crunch',
-  pista: 'Festive Pick',
+  pista: '★ Bestseller',
   'mixed-dry-fruit': '5-Nut Medley',
   'til-peanut': 'Protein Rich',
 };
@@ -59,7 +59,13 @@ export function ProductCard({ item }: ProductCardProps) {
               }`}
             />
           </div>
-          <span className="absolute bottom-2 left-2 rounded-full bg-[#f6f8f1]/95 px-2 py-0.5 text-[10px] font-semibold text-[#1f3a2b] shadow-xs">
+          <span
+            className={`absolute bottom-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow-xs ${
+              isSignatureNut
+                ? 'bg-[#c8832a] text-[#1b1208]'
+                : 'bg-[#f6f8f1]/95 text-[#1f3a2b]'
+            }`}
+          >
             {tag}
           </span>
         </div>
