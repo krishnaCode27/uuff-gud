@@ -100,7 +100,9 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 export function isSameOriginRequest(req: Request): boolean {
   const origin = req.headers.get('origin');
   if (!origin) return true;
-  const host = req.headers.get('host');
+  const host =
+    req.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ||
+    req.headers.get('host');
   if (!host) return false;
   try {
     const parsed = new URL(origin);

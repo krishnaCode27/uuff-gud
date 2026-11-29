@@ -1,13 +1,40 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import type { AuditLogEntry, OrderRecord } from '@/lib/payment/types';
 
-const DATA_DIR = path.join(process.cwd(), '.data');
-const SCREENSHOTS_DIR = path.join(DATA_DIR, 'screenshots');
-const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
-const AUDIT_FILE = path.join(DATA_DIR, 'audit.json');
-const PAYMENT_SETTINGS_FILE = path.join(DATA_DIR, 'payment-settings.json');
+const PRIMARY_DATA_DIR =
+  process.env.UUFFF_DATA_DIR || path.join(process.cwd(), '.data');
+const FALLBACK_DATA_DIR = path.join(os.tmpdir(), 'uufff-data');
+
+let resolvedDataDir: string | null = null;
+
+async function getDataDir(): Promise<string> {
+  if (resolvedDataDir) return resolvedDataDir;
+  try {
+    await fs.mkdir(PRIMARY_DATA_DIR, { recursive: true });
+    const probe = path.join(PRIMARY_DATA_DIR, `.probe-${process.pid}`);
+    await fs.writeFile(probe, 'ok', 'utf8');
+    await fs.unlink(probe);
+    resolvedDataDir = PRIMARY_DATA_DIR;
+  } catch {
+    await fs.mkdir(FALLBACK_DATA_DIR, { recursive: true });
+    resolvedDataDir = FALLBACK_DATA_DIR;
+  }
+  return resolvedDataDir;
+}
+
+async function getPaths() {
+  const dir = await getDataDir();
+  return {
+    dataDir: dir,
+    screenshotsDir: path.join(dir, 'screenshots'),
+    ordersFile: path.join(dir, 'orders.json'),
+    auditFile: path.join(dir, 'audit.json'),
+    paymentSettingsFile: path.join(dir, 'payment-settings.json'),
+  };
+}
 
 export interface PaymentSettings {
   upiId: string;
@@ -81,8 +108,9 @@ function withWriteLock<T>(task: () => Promise<T>): Promise<T> {
 }
 
 async function ensureStorageDirs() {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.mkdir(SCREENSHOTS_DIR, { recursive: true });
+  const { dataDir, screenshotsDir } = await getPaths();
+  await fs.mkdir(dataDir, { recursive: true });
+  await fs.mkdir(screenshotsDir, { recursive: true });
 }
 
 async function readJsonFile<T>(filePath: string, fallback: T): Promise<T> {
@@ -97,12 +125,19 @@ async function readJsonFile<T>(filePath: string, fallback: T): Promise<T> {
 async function writeJsonFileAtomic<T>(filePath: string, data: T): Promise<void> {
   await ensureStorageDirs();
   const tmpPath = `${filePath}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf8');
-  await fs.rename(tmpPath, filePath);
+  const payload = JSON.stringify(data, null, 2);
+  await fs.writeFile(tmpPath, payload, 'utf8');
+  try {
+    await fs.rename(tmpPath, filePath);
+  } catch {
+    await fs.writeFile(filePath, payload, 'utf8');
+    await fs.unlink(tmpPath).catch(() => undefined);
+  }
 }
 
 export async function listOrders(): Promise<OrderRecord[]> {
-  return readJsonFile<OrderRecord[]>(ORDERS_FILE, []);
+  const { ordersFile } = await getPaths();
+  return readJsonFile<OrderRecord[]>(ordersFile, []);
 }
 
 export async function getOrderById(orderId: string): Promise<OrderRecord | null> {
@@ -119,6 +154,7 @@ export async function findOrderByIdempotencyKey(
 
 export async function saveOrder(order: OrderRecord): Promise<void> {
   return withWriteLock(async () => {
+    const { ordersFile } = await getPaths();
     const orders = await listOrders();
     const idx = orders.findIndex((o) => o.orderId === order.orderId);
     if (idx >= 0) {
@@ -126,7 +162,7 @@ export async function saveOrder(order: OrderRecord): Promise<void> {
     } else {
       orders.unshift(order);
     }
-    await writeJsonFileAtomic(ORDERS_FILE, orders);
+    await writeJsonFileAtomic(ordersFile, orders);
   });
 }
 
@@ -163,9 +199,10 @@ export async function saveScreenshotFile(
   buffer: Buffer
 ): Promise<string> {
   await ensureStorageDirs();
+  const { screenshotsDir } = await getPaths();
   const safeId = orderId.replace(/[^A-Za-z0-9_-]/g, '');
   const filename = `${safeId}-${Date.now()}.${extension}`;
-  const fullPath = path.join(SCREENSHOTS_DIR, filename);
+  const fullPath = path.join(screenshotsDir, filename);
   await fs.writeFile(fullPath, buffer);
   return filename;
 }
@@ -177,7 +214,8 @@ export async function readScreenshotFile(
   if (!/^[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(base)) {
     return null;
   }
-  const fullPath = path.join(SCREENSHOTS_DIR, base);
+  const { screenshotsDir } = await getPaths();
+  const fullPath = path.join(screenshotsDir, base);
   try {
     return await fs.readFile(fullPath);
   } catch {
@@ -186,12 +224,14 @@ export async function readScreenshotFile(
 }
 
 export async function listAuditLogs(): Promise<AuditLogEntry[]> {
-  return readJsonFile<AuditLogEntry[]>(AUDIT_FILE, []);
+  const { auditFile } = await getPaths();
+  return readJsonFile<AuditLogEntry[]>(auditFile, []);
 }
 
 export async function getPaymentSettings(): Promise<PaymentSettings> {
+  const { paymentSettingsFile } = await getPaths();
   const settings = await readJsonFile<Partial<PaymentSettings>>(
-    PAYMENT_SETTINGS_FILE,
+    paymentSettingsFile,
     {}
   );
   return {
@@ -204,9 +244,10 @@ export async function getPaymentSettings(): Promise<PaymentSettings> {
 export async function savePaymentSettings(
   settings: PaymentSettings
 ): Promise<void> {
-  return withWriteLock(() =>
-    writeJsonFileAtomic(PAYMENT_SETTINGS_FILE, settings)
-  );
+  return withWriteLock(async () => {
+    const { paymentSettingsFile } = await getPaths();
+    await writeJsonFileAtomic(paymentSettingsFile, settings);
+  });
 }
 
 export async function saveMerchantQrFile(
@@ -214,8 +255,9 @@ export async function saveMerchantQrFile(
   buffer: Buffer
 ): Promise<string> {
   await ensureStorageDirs();
+  const { dataDir } = await getPaths();
   const filename = `merchant-qr-${crypto.randomUUID()}.${extension}`;
-  await fs.writeFile(path.join(DATA_DIR, filename), buffer, { flag: 'wx' });
+  await fs.writeFile(path.join(dataDir, filename), buffer, { flag: 'wx' });
   return filename;
 }
 
@@ -233,7 +275,8 @@ export async function readMerchantQrFile(filename: string): Promise<Buffer | nul
     return null;
   }
   try {
-    return await fs.readFile(path.join(DATA_DIR, filename));
+    const { dataDir } = await getPaths();
+    return await fs.readFile(path.join(dataDir, filename));
   } catch {
     return null;
   }
@@ -246,6 +289,7 @@ export async function appendAuditLog(
   details: string
 ): Promise<void> {
   return withWriteLock(async () => {
+    const { auditFile } = await getPaths();
     const logs = await listAuditLogs();
     logs.unshift({
       id: crypto.randomUUID(),
@@ -255,7 +299,7 @@ export async function appendAuditLog(
       orderId,
       details,
     });
-    await writeJsonFileAtomic(AUDIT_FILE, logs.slice(0, 500));
+    await writeJsonFileAtomic(auditFile, logs.slice(0, 500));
   });
 }
 

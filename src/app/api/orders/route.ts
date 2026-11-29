@@ -184,7 +184,8 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error('Order creation error:', err);
     return NextResponse.json(
       { error: 'Unable to create order.' },
       { status: 500 }
