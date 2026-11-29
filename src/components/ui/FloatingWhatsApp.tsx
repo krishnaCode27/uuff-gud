@@ -1,12 +1,13 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { ShoppingBag, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { EASE_ORGANIC } from '@/components/motion/MotionPrimitives';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { site } from '@/data/site';
 
 const GENERAL_WHATSAPP_MESSAGE = [
@@ -109,17 +110,18 @@ export function FloatingWhatsApp() {
         <motion.button
           type="button"
           onClick={handleClick}
+          whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
           aria-label="Order or ask us on WhatsApp"
-          className="relative flex h-13 w-13 items-center justify-center rounded-full bg-[#2f6f44] text-white shadow-lg transition-transform duration-200 active:bg-[#255936] md:h-14 md:w-14 md:hover:-translate-y-0.5 md:hover:bg-[#255936]"
+          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] p-1 shadow-xl ring-2 ring-white/80 transition-transform duration-200 md:h-15 md:w-15"
         >
           <motion.span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#2f6f44]/50"
-            animate={{ scale: [1, 1.18, 1], opacity: [0.55, 0, 0.55] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#25D366]/70"
+            animate={{ scale: [1, 1.32, 1], opacity: [0.7, 0, 0.7] }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
           />
-          <MessageCircle className="relative z-10 h-6 w-6" />
+          <WhatsAppIcon animated className="relative z-10 h-full w-full" />
         </motion.button>
       </div>
     </div>

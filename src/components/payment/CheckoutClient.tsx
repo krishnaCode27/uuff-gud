@@ -1,6 +1,14 @@
 'use client';
 
-import { ArrowLeft, Lock, ShieldAlert, ShoppingBag } from 'lucide-react';
+import {
+  ArrowLeft,
+  Loader2,
+  Lock,
+  MapPin,
+  Navigation,
+  ShieldAlert,
+  ShoppingBag,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,6 +16,12 @@ import { useState, type FormEvent } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { Button } from '@/components/ui/Button';
 import { calculateCourierCharges } from '@/lib/payment/config';
+
+interface PostOfficeEntry {
+  Name: string;
+  District: string;
+  State: string;
+}
 
 export function CheckoutClient() {
   const router = useRouter();
@@ -24,12 +38,131 @@ export function CheckoutClient() {
   const [city, setCity] = useState('');
   const [stateName, setStateName] = useState('');
   const [pin, setPin] = useState('');
+  const [localities, setLocalities] = useState<string[]>([]);
+  const [pinLoading, setPinLoading] = useState(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [locationHint, setLocationHint] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const courierCharges =
     totalItems > 0 ? calculateCourierCharges(stateName, totalItems) : 0;
   const totalAmount = subtotal + courierCharges;
+
+  // Auto-fill city, state, and locality options when a 6-digit PIN is entered
+  async function lookupPin(nextPin: string) {
+    if (!/^\d{6}$/.test(nextPin)) {
+      setLocalities([]);
+      return;
+    }
+
+    setPinLoading(true);
+    setLocationHint('');
+    try {
+      const res = await fetch(`https://api.postalpincode.in/pincode/${nextPin}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as Array<{
+        Status?: string;
+        PostOffice?: PostOfficeEntry[] | null;
+      }>;
+      if (!Array.isArray(data) || !data[0]) return;
+      const first = data[0];
+      if (first.Status !== 'Success' || !first.PostOffice?.length) {
+        setLocationHint('PIN code not found. Please enter city and state.');
+        setLocalities([]);
+        return;
+      }
+      const po = first.PostOffice[0];
+      setCity(po.District);
+      setStateName(po.State);
+      const names = Array.from(
+        new Set(first.PostOffice.map((entry) => entry.Name).filter(Boolean))
+      ).slice(0, 6);
+      setLocalities(names);
+      setLocationHint(`Detected: ${po.District}, ${po.State}`);
+    } catch {
+      setLocationHint('Could not auto-fetch PIN details.');
+    } finally {
+      setPinLoading(false);
+    }
+  }
+
+  function handleUseGps() {
+    setError('');
+    setLocationHint('');
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setError('GPS location is not supported on this browser.');
+      return;
+    }
+
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+              String(latitude)
+            )}&lon=${encodeURIComponent(String(longitude))}&addressdetails=1`
+          );
+          if (!res.ok) {
+            setLocationHint('Could not resolve address from GPS coordinates.');
+            return;
+          }
+          const data = (await res.json()) as {
+            display_name?: string;
+            address?: {
+              house_number?: string;
+              road?: string;
+              suburb?: string;
+              neighbourhood?: string;
+              city?: string;
+              town?: string;
+              village?: string;
+              state_district?: string;
+              state?: string;
+              postcode?: string;
+            };
+          };
+          const a = data.address ?? {};
+          const streetParts = [
+            a.house_number,
+            a.road,
+            a.neighbourhood || a.suburb,
+          ].filter(Boolean);
+          if (streetParts.length > 0) {
+            setAddress(streetParts.join(', '));
+          } else if (data.display_name) {
+            setAddress(data.display_name.split(',').slice(0, 3).join(', '));
+          }
+
+          const detectedCity =
+            a.city || a.town || a.village || a.state_district || '';
+          if (detectedCity) setCity(detectedCity);
+          if (a.state) setStateName(a.state);
+          if (a.postcode && /^\d{6}$/.test(a.postcode.replace(/\s+/g, ''))) {
+            const cleanPin = a.postcode.replace(/\s+/g, '');
+            setPin(cleanPin);
+            void lookupPin(cleanPin);
+          }
+          setLocationHint('Address filled from GPS. Please verify house/flat no.');
+        } catch {
+          setLocationHint('Could not fetch address from GPS.');
+        } finally {
+          setGpsLoading(false);
+        }
+      },
+      (geoErr) => {
+        setGpsLoading(false);
+        if (geoErr.code === geoErr.PERMISSION_DENIED) {
+          setError('Location permission denied. Please enter address or PIN.');
+        } else {
+          setError('Unable to get GPS location. Please enter PIN code.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -186,9 +319,31 @@ export function CheckoutClient() {
           onSubmit={handleSubmit}
           className="rounded-2xl border border-[#70452b]/15 bg-white/90 p-4 shadow-xs sm:p-6 lg:order-1 lg:col-span-7"
         >
-          <h2 className="font-display text-lg font-semibold text-[#28352a]">
-            Delivery Information
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-semibold text-[#28352a]">
+              Delivery Information
+            </h2>
+            <button
+              type="button"
+              onClick={handleUseGps}
+              disabled={gpsLoading}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#1f3a2b]/20 bg-[#dce9d5] px-3.5 py-1.5 text-xs font-semibold text-[#1f3a2b] transition-colors hover:bg-[#1f3a2b] hover:text-[#f6f8f1] disabled:opacity-60"
+            >
+              {gpsLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Navigation className="h-3.5 w-3.5" />
+              )}
+              {gpsLoading ? 'Fetching GPS...' : 'Use Current Location (GPS)'}
+            </button>
+          </div>
+
+          {locationHint && (
+            <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-[#e8efe2] px-3 py-2 text-xs font-medium text-[#1f3a2b]">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#c8832a]" />
+              {locationHint}
+            </p>
+          )}
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block text-xs font-semibold text-[#28352a]">
@@ -216,13 +371,19 @@ export function CheckoutClient() {
               />
             </label>
 
-            <label className="block text-xs font-semibold text-[#28352a] sm:col-span-2">
-              Complete Address *
+            <label className="block text-xs font-semibold text-[#28352a]">
+              PIN Code * {pinLoading && <span className="text-[#c8832a]">(Fetching...)</span>}
               <input
                 type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="House/Flat No., Street, Landmark"
+                inputMode="numeric"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => {
+                  const nextPin = e.target.value.replace(/\D/g, '');
+                  setPin(nextPin);
+                  void lookupPin(nextPin);
+                }}
+                placeholder="Enter 6-digit PIN to auto-fill"
                 className={inputClass}
                 required
               />
@@ -234,38 +395,63 @@ export function CheckoutClient() {
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="City"
+                placeholder="City / District"
                 className={inputClass}
                 required
               />
             </label>
 
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block text-xs font-semibold text-[#28352a]">
-                State *
-                <input
-                  type="text"
-                  value={stateName}
-                  onChange={(e) => setStateName(e.target.value)}
-                  placeholder="State"
-                  className={inputClass}
-                  required
-                />
-              </label>
-              <label className="block text-xs font-semibold text-[#28352a]">
-                PIN Code *
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                  placeholder="6-digit PIN"
-                  className={inputClass}
-                  required
-                />
-              </label>
-            </div>
+            <label className="block text-xs font-semibold text-[#28352a]">
+              State *
+              <input
+                type="text"
+                value={stateName}
+                onChange={(e) => setStateName(e.target.value)}
+                placeholder="State"
+                className={inputClass}
+                required
+              />
+            </label>
+
+            {localities.length > 0 && (
+              <div className="sm:col-span-2">
+                <span className="block text-[11px] font-semibold text-[#5a6658]">
+                  Tap your area / post office to add to address:
+                </span>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {localities.map((loc) => (
+                    <button
+                      key={loc}
+                      type="button"
+                      onClick={() =>
+                        setAddress((prev) =>
+                          prev.includes(loc)
+                            ? prev
+                            : prev.trim()
+                              ? `${prev.trim()}, ${loc}`
+                              : loc
+                        )
+                      }
+                      className="rounded-full border border-[#70452b]/20 bg-[#f6f8f1] px-3 py-1 text-xs font-medium text-[#1f3a2b] hover:bg-[#dce9d5]"
+                    >
+                      + {loc}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <label className="block text-xs font-semibold text-[#28352a] sm:col-span-2">
+              Complete Address *
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="House/Flat No., Street, Landmark"
+                className={inputClass}
+                required
+              />
+            </label>
           </div>
 
           {error && (
@@ -275,11 +461,7 @@ export function CheckoutClient() {
           )}
 
           <div className="mt-6">
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-full"
-            >
+            <Button type="submit" variant="primary" className="w-full">
               <Lock className="h-4 w-4" />
               {submitting
                 ? 'Creating Order...'
@@ -291,4 +473,3 @@ export function CheckoutClient() {
     </section>
   );
 }
-

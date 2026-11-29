@@ -1,9 +1,10 @@
 'use client';
 
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDown, MessageCircle } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { site } from '@/data/site';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -126,7 +127,7 @@ export function Hero() {
               whileTap={{ scale: 0.96 }}
               className="btn btn-amber shadow-lg"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4" />
               Order on WhatsApp
             </motion.a>
           </div>

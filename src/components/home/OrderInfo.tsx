@@ -1,9 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { OrderForm } from '@/components/order/OrderForm';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { site } from '@/data/site';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -108,7 +108,7 @@ export function OrderInfo() {
               rel="noopener noreferrer"
               className="btn btn-amber w-full sm:w-auto"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4" />
               Order on WhatsApp
             </a>
             <button

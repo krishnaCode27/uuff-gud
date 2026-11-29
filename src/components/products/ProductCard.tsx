@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { AddToBagButton } from '@/components/MotionKit';
+import { BestsellerBadge } from '@/components/products/BestsellerBadge';
 import type { Flavour } from '@/data/products';
 
 const FLAVOUR_TAGS: Record<string, string> = {
   original: 'Pure Classic',
-  badam: '★ Bestseller',
+  badam: 'Almond Rich',
   kaju: 'Buttery Cashew',
   akhrot: 'Omega-3 Crunch',
-  pista: '★ Bestseller',
+  pista: 'Pistachio Rich',
   'mixed-dry-fruit': '5-Nut Medley',
   'til-peanut': 'Protein Rich',
 };
@@ -48,6 +49,7 @@ export function ProductCard({ item }: ProductCardProps) {
           }`}
         >
           <div className="relative h-full w-full overflow-hidden rounded-[10px] sm:rounded-[14px]">
+            {isSignatureNut && <BestsellerBadge variant="ribbon" />}
             <Image
               src={item.image}
               alt={`${item.name} 1 kg pouch`}

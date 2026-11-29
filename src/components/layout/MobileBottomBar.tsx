@@ -1,11 +1,12 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Flame, Grid2x2, Heart, MessageCircle, ShoppingBag } from 'lucide-react';
+import { Flame, Grid2x2, Heart, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { site } from '@/data/site';
 
 type SectionTab = 'flavours' | 'benefits' | 'process';
@@ -158,7 +159,7 @@ export function MobileBottomBar() {
           className="relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl bg-[#1f3a2b] text-[10px] font-semibold text-[#f6f8f1] shadow-sm"
         >
           <span className="relative">
-            <MessageCircle className="h-4 w-4 text-[#c8832a]" />
+            <WhatsAppIcon animated className="h-5 w-5" />
             <motion.span
               aria-hidden="true"
               animate={{ scale: [1, 1.8, 1], opacity: [0.85, 0, 0.85] }}

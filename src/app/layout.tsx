@@ -5,6 +5,7 @@ import { BagProvider } from '@/components/bag/BagProvider';
 import { MobileBottomBar } from '@/components/layout/MobileBottomBar';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { FloatingWhatsApp } from '@/components/ui/FloatingWhatsApp';
+import { SiteLoader } from '@/components/ui/SiteLoader';
 import './globals.css';
 
 const fraunces = Fraunces({
@@ -71,6 +72,7 @@ export default function RootLayout({
     <html lang="en" className={`${fraunces.variable} ${hanken.variable}`}>
       <body id="top" className="antialiased">
         <MotionProvider>
+          <SiteLoader />
           <BagProvider>
             {children}
             <BagDrawer />

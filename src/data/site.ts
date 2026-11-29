@@ -10,6 +10,9 @@ export const site = {
    */
   whatsappNumber: '918570025040',
   email: 'info.uufff@gmail.com',
-  fssai: '2332009002835',
-  packedBy: 'UUFFF JUICES & SHAKES, E-7/1, Shop No. 4, Malviya Nagar, New Delhi-17',
+  fssai: '23326009002835',
+  address:
+    'KH No. 30/2, Shop No. 2, Ground Floor (Front Side), Vill. Bhati, Fatehpur, New Delhi - 110074',
+  packedBy:
+    'UUFFF JUICES & SHAKES, KH No. 30/2, Shop No. 2, Ground Floor (Front Side), Vill. Bhati, Fatehpur, New Delhi - 110074',
 } as const;

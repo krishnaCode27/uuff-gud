@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { Mail, MapPin, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { site } from '@/data/site';
@@ -14,8 +15,8 @@ export function Footer() {
       transition={{ duration: 0.6 }}
       className="bg-[#4a2c14] px-5 pb-24 pt-12 text-[#f6f8f1] sm:px-6 md:pb-12"
     >
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-        <div>
+      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 md:flex-row md:items-start">
+        <div className="max-w-md">
           <Link href="/" className="inline-flex items-center gap-3">
             <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/25 bg-[#f6f8f1]">
               <Image
@@ -35,6 +36,23 @@ export function Footer() {
           <p className="mt-1 text-xs text-[#dce9d5]/70">
             Crafted by {site.owner}
           </p>
+
+          <div className="mt-4 space-y-1.5 text-xs text-[#dce9d5]/85">
+            <p className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c8832a]" />
+              <span>{site.address}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Mail className="h-3.5 w-3.5 shrink-0 text-[#c8832a]" />
+              <a href={`mailto:${site.email}`} className="hover:underline">
+                {site.email}
+              </a>
+            </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#c8832a]" />
+              <span>FSSAI Lic. No. {site.fssai}</span>
+            </p>
+          </div>
         </div>
 
         <nav aria-label="Footer links" className="flex flex-wrap gap-5 text-sm">

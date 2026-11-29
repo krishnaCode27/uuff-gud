@@ -11,7 +11,6 @@ import {
   Droplets,
   Flame,
   HeartHandshake,
-  MessageCircle,
   Minus,
   Package,
   Plus,
@@ -31,8 +30,10 @@ import {
   Reveal,
   StaggerGrid,
 } from '@/components/motion/MotionPrimitives';
+import { BestsellerBadge } from '@/components/products/BestsellerBadge';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { Button } from '@/components/ui/Button';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import {
   MAKING_PROCESS_STAGES,
   type Flavour,
@@ -306,6 +307,9 @@ export function ProductDetailView({
           {/* Right: Product Information & Purchase Actions */}
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
+              {(product.slug === 'pista' || product.slug === 'badam') && (
+                <BestsellerBadge variant="pill" />
+              )}
               <div className="inline-flex items-center gap-2 rounded-full bg-[#dce9d5] py-1 pl-1.5 pr-3.5 text-xs font-semibold uppercase tracking-wider text-[#28352a]">
                 <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-[#70452b]/20 bg-[#f6f2e7]">
                   <Image
@@ -436,7 +440,7 @@ export function ProductDetailView({
                   onClick={handleOrderViaWhatsApp}
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#2f6f44] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors active:bg-[#255936] sm:flex-1 md:hover:bg-[#255936]"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <WhatsAppIcon className="h-4 w-4" />
                   Order via WhatsApp
                 </button>
 

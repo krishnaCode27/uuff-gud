@@ -7,13 +7,14 @@ import {
   useScroll,
   useSpring,
 } from 'framer-motion';
-import { Menu, MessageCircle, ShoppingBag, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { EASE_ORGANIC } from '@/components/motion/MotionPrimitives';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { site } from '@/data/site';
 
 const NAV_LINKS = [
@@ -117,16 +118,17 @@ export function Navbar() {
             ))}
           </nav>
 
-          {/* Compact WhatsApp Icon */}
+          {/* Circular Animated WhatsApp Icon */}
           <motion.button
             type="button"
+            whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.92 }}
             onClick={handleWhatsAppClick}
             aria-label="Ask or order on WhatsApp"
             title="Ask or order on WhatsApp"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1f3a2b]/20 bg-[#dce9d5]/70 text-[#1f3a2b] transition-colors active:bg-[#dce9d5] md:hover:bg-[#1f3a2b] md:hover:text-[#f6f8f1]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#25D366]/40 bg-white p-1 shadow-xs transition-transform"
           >
-            <MessageCircle className="h-4 w-4" />
+            <WhatsAppIcon animated className="h-full w-full" />
           </motion.button>
 
           {/* Animated Shopping Bag Button */}

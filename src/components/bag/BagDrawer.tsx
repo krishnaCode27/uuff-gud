@@ -5,7 +5,6 @@ import {
   Check,
   Copy,
   Leaf,
-  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
@@ -17,6 +16,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { EASE_ORGANIC } from '@/components/motion/MotionPrimitives';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { site } from '@/data/site';
 
 export function BagDrawer() {
@@ -341,7 +341,7 @@ export function BagDrawer() {
                     onClick={handleConfirmOnWhatsApp}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#2f6f44] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors active:bg-[#255936] md:hover:bg-[#255936]"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <WhatsAppIcon className="h-4 w-4" />
                     Confirm Order on WhatsApp
                   </motion.button>
 

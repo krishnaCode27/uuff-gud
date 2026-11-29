@@ -8,8 +8,10 @@ import {
   Clock,
   Copy,
   RefreshCw,
+  Share2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Trash2,
   Upload,
   X,
@@ -19,6 +21,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { Button } from '@/components/ui/Button';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { site } from '@/data/site';
 import type { OrderItemRecord, OrderStatus, PaymentStatus } from '@/lib/payment/types';
 
 export interface PublicOrderSummary {
@@ -240,6 +244,65 @@ export function PaymentClient({
     paytm: `paytmmp://pay?${upiParams}`,
   };
 
+  const itemSummaryLines = order.items.map(
+    (item, idx) =>
+      `${idx + 1}. ${item.name} – ${item.quantityKg} kg × ₹${item.pricePerKg}/kg = ₹${item.lineTotal}`
+  );
+
+  const whatsappPaymentText = [
+    `Hello ${site.brand} – ${site.tagline}!`,
+    '',
+    '*Order & Payment Details:*',
+    `Order ID: ${order.orderId}`,
+    `Customer: ${order.customerName}`,
+    `Delivery Location: ${order.city}, ${order.state}`,
+    '',
+    '*Items Ordered:*',
+    ...itemSummaryLines,
+    '',
+    `Items Subtotal: ₹${order.subtotal}`,
+    `Courier Charges: ₹${order.courierCharges}`,
+    `Final Payable Amount: ₹${order.totalAmount}`,
+    '',
+    '*Payment Status:*',
+    `Order Status: ${order.status}`,
+    `Payment Status: ${order.paymentStatus}`,
+    `UTR / Transaction Ref: ${utr.trim() || order.submittedUtr || 'Submitted on portal'}`,
+    order.submittedAt
+      ? `Submitted At: ${new Date(order.submittedAt).toLocaleString('en-IN')}`
+      : '',
+    '',
+    'I have uploaded my payment screenshot on the website. Please verify and confirm my order.',
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
+
+  const whatsappPaymentUrl = `https://wa.me/${site.whatsappNumber.replace(
+    /[^\d]/g,
+    ''
+  )}?text=${encodeURIComponent(whatsappPaymentText)}`;
+
+  async function handleShareScreenshotToWhatsApp() {
+    if (
+      file &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    ) {
+      try {
+        await navigator.share({
+          title: `Payment Proof - ${order.orderId}`,
+          text: whatsappPaymentText,
+          files: [file],
+        });
+        return;
+      } catch {
+        // Fallback to direct WhatsApp link below
+      }
+    }
+    window.open(whatsappPaymentUrl, '_blank', 'noopener,noreferrer');
+  }
+
   return (
     <section className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       {/* Header Summary Card */}
@@ -291,34 +354,121 @@ export function PaymentClient({
             Thank you, {order.customerName}. Your UPI payment (UTR:{' '}
             <strong>{order.submittedUtr}</strong>) has been manually verified.
           </p>
-          <Link
-            href="/#flavours"
-            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#70452b] px-6 py-2.5 text-sm font-semibold text-[#f6f2e7]"
-          >
-            Continue Shopping
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a
+              href={whatsappPaymentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1fb858]"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              Send Confirmed Order on WhatsApp
+            </a>
+            <Link
+              href="/#flavours"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#70452b] px-6 py-2.5 text-sm font-semibold text-[#f6f2e7]"
+            >
+              Continue Shopping
+            </Link>
+          </div>
         </div>
       )}
 
-      {/* PENDING VERIFICATION STATE */}
+      {/* PENDING VERIFICATION STATE WITH CELEBRATION ANIMATION & 1-CLICK WHATSAPP */}
       {order.paymentStatus === 'PENDING_VERIFICATION' && (
-        <div className="mt-6 rounded-2xl border border-[#70452b]/20 bg-white/90 p-6 text-center shadow-xs">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f4e8d2] text-[#70452b]">
-            <Clock className="h-7 w-7" />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-6 overflow-hidden rounded-3xl border border-[#2f6f44]/25 bg-white/95 p-6 text-center shadow-lg sm:p-8"
+        >
+          {/* Celebration Checkmark & Expanding Pulse Rings */}
+          <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0.7, opacity: 0.8 }}
+              animate={{ scale: 1.9, opacity: 0 }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
+              className="absolute inset-0 rounded-full border-2 border-[#2f6f44]/40"
+            />
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0.7, opacity: 0.8 }}
+              animate={{ scale: 1.5, opacity: 0 }}
+              transition={{
+                duration: 1.4,
+                delay: 0.4,
+                repeat: Infinity,
+                ease: 'easeOut',
+              }}
+              className="absolute inset-0 rounded-full border-2 border-[#c8832a]/50"
+            />
+            <motion.div
+              initial={{ scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full bg-[#2f6f44] text-white shadow-md"
+            >
+              <svg viewBox="0 0 36 36" className="h-9 w-9" fill="none">
+                <motion.path
+                  d="M8 18.5L15 25.5L28 11.5"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.55, delay: 0.15, ease: 'easeOut' }}
+                />
+              </svg>
+            </motion.div>
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: [0, 1.2, 1], opacity: [0, 1, 0.9] }}
+              transition={{ delay: 0.35, duration: 0.5 }}
+              className="absolute -right-1 -top-1 text-[#c8832a]"
+            >
+              <Sparkles className="h-5 w-5" />
+            </motion.span>
           </div>
-          <h2 className="mt-4 font-display text-xl font-bold text-[#28352a]">
-            Pending Manual Verification
+
+          <h2 className="mt-4 font-display text-2xl font-bold text-[#1f3a2b]">
+            Payment Details Submitted!
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#28352a]/85">
             {successMsg ||
               'Your payment details have been submitted for verification. Your order will be confirmed after payment verification.'}
           </p>
+
           {order.submittedUtr && (
-            <p className="mt-3 inline-block rounded-full bg-[#e8efe2] px-4 py-1 text-xs font-semibold text-[#28352a]">
-              Submitted UTR: {order.submittedUtr}
+            <p className="mt-3 inline-block rounded-full bg-[#e8efe2] px-4 py-1.5 text-xs font-semibold text-[#1f3a2b]">
+              Order: {order.orderId} · UTR: {order.submittedUtr} · ₹
+              {order.totalAmount}
             </p>
           )}
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+
+          {/* One-Click Send UTR, Screenshot & Payment Details to WhatsApp */}
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={handleShareScreenshotToWhatsApp}
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#2f6f44] px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#255936] sm:w-auto"
+            >
+              {file ? (
+                <>
+                  <Share2 className="h-4 w-4" />
+                  Send Screenshot &amp; UTR on WhatsApp
+                </>
+              ) : (
+                <>
+                  <WhatsAppIcon className="h-4 w-4" />
+                  Send Payment Details on WhatsApp
+                </>
+              )}
+            </motion.button>
+
             <Button
               onClick={handleRefreshStatus}
               variant="outline"
@@ -329,6 +479,7 @@ export function PaymentClient({
               />
               {refreshing ? 'Checking...' : 'Check Verification Status'}
             </Button>
+
             <Link
               href="/"
               className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#70452b] px-6 py-2.5 text-sm font-semibold text-[#f6f2e7] sm:w-auto"
@@ -336,7 +487,7 @@ export function PaymentClient({
               Back to Store
             </Link>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* REJECTED BANNER (allows resubmission) */}
@@ -745,6 +896,80 @@ export function PaymentClient({
                     </>
                   )}
                 </button>
+              </div>
+
+              {/* Animated UPI App Selector inside Payment Pop-up */}
+              <div className="mt-3 rounded-2xl border border-[#70452b]/15 bg-white p-3">
+                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1f3a2b]">
+                  <Smartphone className="h-3.5 w-3.5 text-[#c8832a]" />
+                  Select UPI App to Pay
+                </p>
+                <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      ['phonepe', 'PhonePe', '/images/payment/apps/phonepe.png'],
+                      ['gpay', 'GPay', '/images/payment/apps/google-pay.png'],
+                      ['navi', 'Navi', '/images/payment/apps/navi.png'],
+                      ['paytm', 'Paytm', '/images/payment/apps/paytm.png'],
+                    ] as const
+                  ).map(([app, label, icon]) => {
+                    const selected = upiApp === app;
+                    return (
+                      <motion.button
+                        key={app}
+                        type="button"
+                        whileTap={{ scale: 0.92 }}
+                        onClick={() => setUpiApp(app)}
+                        aria-pressed={selected}
+                        className={`relative flex flex-col items-center gap-1 rounded-xl border p-2 transition-colors ${
+                          selected
+                            ? 'border-[#1f3a2b] bg-[#dce9d5]/55'
+                            : 'border-[#70452b]/15 bg-[#f6f8f1]/50 hover:border-[#70452b]/40'
+                        }`}
+                      >
+                        {selected && (
+                          <motion.span
+                            layoutId="popup-upi-app-ring"
+                            transition={{
+                              type: 'spring',
+                              stiffness: 380,
+                              damping: 26,
+                            }}
+                            className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-[#c8832a]"
+                          />
+                        )}
+                        <Image
+                          src={icon}
+                          alt={label}
+                          width={32}
+                          height={32}
+                          className="h-8 w-8 rounded-lg object-cover"
+                        />
+                        <span className="text-[10px] font-semibold text-[#1f3a2b]">
+                          {label}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                {upiApp && (
+                  <motion.a
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    href={upiAppLinks[upiApp]}
+                    className="mt-2.5 inline-flex min-h-[40px] w-full items-center justify-center rounded-full bg-[#c8832a] px-4 py-2 text-xs font-bold text-[#1b1208] shadow-xs"
+                  >
+                    Pay ₹{order.totalAmount} in{' '}
+                    {upiApp === 'gpay'
+                      ? 'Google Pay'
+                      : upiApp === 'phonepe'
+                        ? 'PhonePe'
+                        : upiApp === 'navi'
+                          ? 'Navi'
+                          : 'Paytm'}
+                  </motion.a>
+                )}
               </div>
 
               <div className="mt-4 flex flex-col gap-2.5">
