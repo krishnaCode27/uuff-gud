@@ -4,6 +4,10 @@ import { paymentConfig } from '@/lib/payment/config';
 import { validateScreenshotBuffer } from '@/lib/payment/imageValidation';
 import { analyzePaymentScreenshot } from '@/lib/payment/ocr';
 import {
+  createSignedOrderCookieValue,
+  ORDER_COOKIE_NAME,
+} from '@/lib/payment/orderCookie';
+import {
   appendAuditLog,
   checkUploadRateLimit,
   getOrderByIdOrCookie,
@@ -187,12 +191,20 @@ export async function POST(req: Request) {
       `UTR ${utr} submitted (${validation.warnings.length} warning(s))`
     );
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       message:
         'Your payment details have been submitted for verification. Your order will be confirmed after payment verification.',
       paymentStatus: order.paymentStatus,
       warnings: validation.warnings,
     });
+    res.cookies.set(ORDER_COOKIE_NAME, createSignedOrderCookieValue(order), {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24,
+    });
+    return res;
   } catch {
     return NextResponse.json(
       { error: 'Unable to submit payment details.' },

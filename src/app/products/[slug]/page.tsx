@@ -28,7 +28,9 @@ export async function generateMetadata({
     };
   }
 
-  const imageUrl = `https://tridevanaturals.netlify.app${product.image}`;
+  const liveUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://tridevanaturals.vercel.app';
+  const imageUrl = `${liveUrl}${product.image}`;
 
   return {
     title: `${product.name} – ₹${product.price}/kg | ${site.brand} – ${site.tagline}`,

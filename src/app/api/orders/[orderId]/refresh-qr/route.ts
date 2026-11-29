@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { isSameOriginRequest } from '@/lib/payment/auth';
 import { paymentConfig } from '@/lib/payment/config';
 import {
+  createSignedOrderCookieValue,
+  ORDER_COOKIE_NAME,
+} from '@/lib/payment/orderCookie';
+import {
   checkOrderLookupRateLimit,
   getOrderByIdOrCookie,
   saveOrder,
@@ -47,5 +51,13 @@ export async function POST(
   order.updatedAt = new Date().toISOString();
   await saveOrder(order);
 
-  return NextResponse.json({ qrSessionExpiresAt: expiresAt });
+  const res = NextResponse.json({ qrSessionExpiresAt: expiresAt });
+  res.cookies.set(ORDER_COOKIE_NAME, createSignedOrderCookieValue(order), {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 60 * 60 * 24,
+  });
+  return res;
 }

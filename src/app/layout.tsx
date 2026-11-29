@@ -20,7 +20,8 @@ const hanken = Hanken_Grotesk({
   display: 'swap',
 });
 
-const LIVE_URL = 'https://tridevanaturals.netlify.app';
+const LIVE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://tridevanaturals.vercel.app';
 const ABSOLUTE_OG_IMAGE = `${LIVE_URL}/images/logo/uufff-logo.jpg`;
 
 export const metadata: Metadata = {
