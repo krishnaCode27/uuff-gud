@@ -380,8 +380,9 @@ export const flavours: Flavour[] = [
 ];
 
 export function getFlavourBySlug(slug: string): Flavour | undefined {
-  const normalized = slug.replace(/-gud$/, '');
-  return flavours.find((f) => f.slug === slug || f.slug === normalized);
+  const lower = slug.trim().toLowerCase();
+  const normalized = lower.replace(/-gud$/, '');
+  return flavours.find((f) => f.slug === lower || f.slug === normalized);
 }
 
 /**

@@ -6,7 +6,7 @@ import { analyzePaymentScreenshot } from '@/lib/payment/ocr';
 import {
   appendAuditLog,
   checkUploadRateLimit,
-  getOrderById,
+  getOrderByIdOrCookie,
   hasDuplicateScreenshotHash,
   hasDuplicateUtr,
   saveOrder,
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const order = await getOrderById(orderId);
+    const order = await getOrderByIdOrCookie(orderId);
     if (!order) {
       return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
     }

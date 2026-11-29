@@ -3,6 +3,10 @@ import { getFlavourBySlug } from '@/data/products';
 import { isSameOriginRequest } from '@/lib/payment/auth';
 import { calculateCourierCharges, paymentConfig } from '@/lib/payment/config';
 import {
+  createSignedOrderCookieValue,
+  ORDER_COOKIE_NAME,
+} from '@/lib/payment/orderCookie';
+import {
   appendAuditLog,
   checkOrderRateLimit,
   findOrderByIdempotencyKey,
@@ -175,7 +179,7 @@ export async function POST(req: Request) {
       `Order created for ₹${totalAmount} (${totalKg} kg)`
     );
 
-    return NextResponse.json(
+    const res = NextResponse.json(
       {
         orderId: order.orderId,
         subtotal: order.subtotal,
@@ -184,6 +188,14 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
+    res.cookies.set(ORDER_COOKIE_NAME, createSignedOrderCookieValue(order), {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24,
+    });
+    return res;
   } catch (err) {
     console.error('Order creation error:', err);
     return NextResponse.json(

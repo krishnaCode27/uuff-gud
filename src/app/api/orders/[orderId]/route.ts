@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   checkOrderLookupRateLimit,
-  getOrderById,
+  getOrderByIdOrCookie,
   maskCustomerName,
 } from '@/lib/payment/store';
 
@@ -19,7 +19,7 @@ export async function GET(
   }
 
   const { orderId } = await context.params;
-  const order = await getOrderById(orderId);
+  const order = await getOrderByIdOrCookie(orderId);
 
   if (!order) {
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 });

@@ -3,7 +3,7 @@ import { isSameOriginRequest } from '@/lib/payment/auth';
 import { paymentConfig } from '@/lib/payment/config';
 import {
   checkOrderLookupRateLimit,
-  getOrderById,
+  getOrderByIdOrCookie,
   saveOrder,
 } from '@/lib/payment/store';
 
@@ -25,7 +25,7 @@ export async function POST(
   }
 
   const { orderId } = await context.params;
-  const order = await getOrderById(orderId);
+  const order = await getOrderByIdOrCookie(orderId);
   if (!order) {
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
   }

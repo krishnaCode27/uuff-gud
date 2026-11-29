@@ -6,7 +6,7 @@ import { PaymentClient } from '@/components/payment/PaymentClient';
 import { site } from '@/data/site';
 import QRCode from 'qrcode';
 import { buildUpiPaymentUri, paymentConfig } from '@/lib/payment/config';
-import { getOrderById, getPaymentSettings } from '@/lib/payment/store';
+import { getOrderByIdOrCookie, getPaymentSettings } from '@/lib/payment/store';
 
 export const metadata: Metadata = {
   title: `UPI Payment | ${site.brand} – ${site.tagline}`,
@@ -21,7 +21,7 @@ export default async function PaymentPage({
   params: Promise<{ orderId: string }>;
 }) {
   const { orderId } = await params;
-  const order = await getOrderById(orderId);
+  const order = await getOrderByIdOrCookie(orderId);
 
   if (!order) {
     notFound();

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { readSignedOrderFromCookies } from '@/lib/payment/orderCookie';
 import type { AuditLogEntry, OrderRecord } from '@/lib/payment/types';
 
 const PRIMARY_DATA_DIR =
@@ -143,6 +144,19 @@ export async function listOrders(): Promise<OrderRecord[]> {
 export async function getOrderById(orderId: string): Promise<OrderRecord | null> {
   const orders = await listOrders();
   return orders.find((o) => o.orderId === orderId) ?? null;
+}
+
+export async function getOrderByIdOrCookie(
+  orderId: string
+): Promise<OrderRecord | null> {
+  const local = await getOrderById(orderId);
+  if (local) return local;
+  const fromCookie = await readSignedOrderFromCookies(orderId);
+  if (fromCookie) {
+    await saveOrder(fromCookie);
+    return fromCookie;
+  }
+  return null;
 }
 
 export async function findOrderByIdempotencyKey(
