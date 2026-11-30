@@ -16,3 +16,15 @@
 {"timestamp":"00:25:42.740","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"00:25:45.632","source":"Server","level":"LOG","message":"✓ Compiled in 262ms"}
 {"timestamp":"00:25:49.407","source":"Server","level":"LOG","message":"✓ Compiled in 516ms"}
+{"timestamp":"00:57:31.033","source":"Server","level":"LOG","message":"  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: \"\\\\\\\\?\\\\D:\\\\uuff\\\\node_modules\\\\bson\\\\lib\\\\bson.mjs.map\")."}
+{"timestamp":"00:57:32.039","source":"Server","level":"LOG","message":"  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (1.5s elapsed so far; last modified: \"\\\\\\\\?\\\\D:\\\\uuff\\\\node_modules\\\\mongodb\\\\src\\\\cmap\\\\auth\")."}
+{"timestamp":"00:59:21.001","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:05:51.413","source":"Server","level":"LOG","message":"✓ Compiled in 240ms"}
+{"timestamp":"01:05:54.078","source":"Server","level":"LOG","message":"✓ Compiled in 189ms"}
+{"timestamp":"01:05:56.337","source":"Server","level":"LOG","message":"✓ Compiled in 158ms"}
+{"timestamp":"01:06:00.621","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:08:06.621","source":"Server","level":"LOG","message":"  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: \"\\\\\\\\?\\\\D:\\\\uuff\\\\node_modules\\\\mongodb\\\\lib\\\\gridfs\")."}
+{"timestamp":"01:09:34.463","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:10:14.755","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
+{"timestamp":"01:10:16.708","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
+{"timestamp":"01:10:26.589","source":"Server","level":"LOG","message":"✓ Finished filesystem cache database compaction in 12.0s"}

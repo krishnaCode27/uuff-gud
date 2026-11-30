@@ -6,13 +6,18 @@ import {
   Clock,
   Lock,
   LogOut,
+  Package,
+  Plus,
   RefreshCw,
   ShieldCheck,
+  Trash2,
+  Truck,
   Upload,
   X,
   XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { flavours } from '@/data/products';
 import type { AuditLogEntry, OrderRecord } from '@/lib/payment/types';
 
 interface AdminPaymentsClientProps {
@@ -52,6 +57,22 @@ export function AdminPaymentsClient({
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsMessage, setSettingsMessage] = useState('');
   const [settingsError, setSettingsError] = useState('');
+
+  // Admin WhatsApp Order Entry state
+  const [showNewOrder, setShowNewOrder] = useState(false);
+  const [newOrderBusy, setNewOrderBusy] = useState(false);
+  const [newOrderError, setNewOrderError] = useState('');
+  const [waName, setWaName] = useState('');
+  const [waPhone, setWaPhone] = useState('');
+  const [waEmail, setWaEmail] = useState('');
+  const [waAddress, setWaAddress] = useState('');
+  const [waCity, setWaCity] = useState('');
+  const [waState, setWaState] = useState('');
+  const [waPin, setWaPin] = useState('');
+  const [waCourier, setWaCourier] = useState('90');
+  const [waItems, setWaItems] = useState<Array<{ slug: string; quantityKg: number }>>([
+    { slug: flavours[0]?.slug ?? 'mixed-dry-fruit', quantityKg: 1 },
+  ]);
 
   const fetchPayments = useCallback(async () => {
     setLoading(true);
@@ -197,6 +218,71 @@ export function AdminPaymentsClient({
     }
   }
 
+  async function handleShiprocketSync(orderId: string) {
+    setActionError('');
+    setActionBusyId(orderId);
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}/shiprocket`, {
+        method: 'POST',
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setActionError(data.error ?? 'Shiprocket order creation failed.');
+      }
+      await fetchPayments();
+    } catch {
+      setActionError('Network error while contacting Shiprocket.');
+    } finally {
+      setActionBusyId(null);
+    }
+  }
+
+  async function handleCreateWhatsappOrder(e: FormEvent) {
+    e.preventDefault();
+    setNewOrderError('');
+    setNewOrderBusy(true);
+    try {
+      const res = await fetch('/api/admin/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer: {
+            name: waName,
+            phone: waPhone,
+            email: waEmail,
+            address: waAddress,
+            city: waCity,
+            state: waState,
+            pin: waPin,
+          },
+          items: waItems,
+          courierCharges: Number(waCourier) || 0,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setNewOrderError(data.error ?? 'Could not create order.');
+        return;
+      }
+      setWaName('');
+      setWaPhone('');
+      setWaEmail('');
+      setWaAddress('');
+      setWaCity('');
+      setWaState('');
+      setWaPin('');
+      setWaCourier('90');
+      setWaItems([{ slug: flavours[0]?.slug ?? 'mixed-dry-fruit', quantityKg: 1 }]);
+      setShowNewOrder(false);
+      setActiveTab('PENDING_VERIFICATION');
+      await fetchPayments();
+    } catch {
+      setNewOrderError('Network error while creating order.');
+    } finally {
+      setNewOrderBusy(false);
+    }
+  }
+
   if (!authenticated) {
     return (
       <section className="mx-auto max-w-md px-4 py-16 sm:px-6">
@@ -253,7 +339,9 @@ export function AdminPaymentsClient({
   }
 
   const pendingCount = orders.filter(
-    (o) => o.paymentStatus === 'PENDING_VERIFICATION'
+    (o) =>
+      o.paymentStatus === 'PENDING_VERIFICATION' ||
+      o.paymentStatus === 'AWAITING_PAYMENT'
   ).length;
   const verifiedCount = orders.filter(
     (o) => o.paymentStatus === 'VERIFIED'
@@ -265,7 +353,19 @@ export function AdminPaymentsClient({
   const filteredOrders =
     activeTab === 'ALL'
       ? orders
-      : orders.filter((o) => o.paymentStatus === activeTab);
+      : activeTab === 'PENDING_VERIFICATION'
+        ? orders.filter(
+            (o) =>
+              o.paymentStatus === 'PENDING_VERIFICATION' ||
+              o.paymentStatus === 'AWAITING_PAYMENT'
+          )
+        : orders.filter((o) => o.paymentStatus === activeTab);
+
+  const waItemsSubtotal = waItems.reduce((sum, row) => {
+    const f = flavours.find((x) => x.slug === row.slug);
+    return sum + (f ? f.price * Math.max(1, row.quantityKg) : 0);
+  }, 0);
+  const waEstimatedTotal = waItemsSubtotal + (Number(waCourier) || 0);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -279,7 +379,15 @@ export function AdminPaymentsClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowNewOrder((prev) => !prev)}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1f3a2b] px-4 py-2 text-xs font-semibold text-[#f6f8f1]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {showNewOrder ? 'Close Order Form' : 'New WhatsApp Order'}
+          </button>
           <button
             type="button"
             onClick={() => void fetchPayments()}
@@ -300,6 +408,204 @@ export function AdminPaymentsClient({
           </button>
         </div>
       </div>
+
+      {showNewOrder && (
+        <form
+          onSubmit={handleCreateWhatsappOrder}
+          className="mt-6 rounded-2xl border border-[#1f3a2b]/20 bg-white/95 p-4 shadow-xs sm:p-6"
+        >
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[#28352a]">
+              New WhatsApp Order (Prepaid Only)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#5a6658]">
+              Saved with paymentStatus = pending. Verify UPI payment first before creating in Shiprocket.
+            </p>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <label className="block text-xs font-semibold text-[#28352a]">
+              Customer Name *
+              <input
+                value={waName}
+                onChange={(e) => setWaName(e.target.value)}
+                required
+                maxLength={80}
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#28352a]">
+              10-Digit Phone *
+              <input
+                value={waPhone}
+                onChange={(e) => setWaPhone(e.target.value)}
+                required
+                maxLength={15}
+                placeholder="9876543210"
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#28352a]">
+              Email (Optional)
+              <input
+                type="email"
+                value={waEmail}
+                onChange={(e) => setWaEmail(e.target.value)}
+                maxLength={120}
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#28352a] sm:col-span-3">
+              Full Address *
+              <input
+                value={waAddress}
+                onChange={(e) => setWaAddress(e.target.value)}
+                required
+                maxLength={240}
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#28352a]">
+              City *
+              <input
+                value={waCity}
+                onChange={(e) => setWaCity(e.target.value)}
+                required
+                maxLength={60}
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#28352a]">
+              State *
+              <input
+                value={waState}
+                onChange={(e) => setWaState(e.target.value)}
+                required
+                maxLength={60}
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <label className="block text-xs font-semibold text-[#28352a]">
+              6-Digit Pincode *
+              <input
+                value={waPin}
+                onChange={(e) => setWaPin(e.target.value)}
+                required
+                maxLength={6}
+                placeholder="110074"
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#28352a]">
+                Order Items
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setWaItems((prev) => [
+                    ...prev,
+                    { slug: flavours[0]?.slug ?? 'mixed-dry-fruit', quantityKg: 1 },
+                  ])
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-[#1f3a2b]/20 px-3 py-1 text-[11px] font-semibold text-[#1f3a2b]"
+              >
+                <Plus className="h-3 w-3" /> Add Flavour
+              </button>
+            </div>
+            {waItems.map((row, idx) => (
+              <div key={idx} className="flex flex-wrap items-center gap-2">
+                <select
+                  value={row.slug}
+                  onChange={(e) =>
+                    setWaItems((prev) =>
+                      prev.map((r, i) =>
+                        i === idx ? { ...r, slug: e.target.value } : r
+                      )
+                    )
+                  }
+                  className="min-h-[38px] flex-1 rounded-xl border border-[#70452b]/20 bg-white px-3 py-1.5 text-xs text-[#28352a]"
+                >
+                  {flavours.map((f) => (
+                    <option key={f.slug} value={f.slug}>
+                      {f.name} (₹{f.price}/kg)
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={row.quantityKg}
+                  onChange={(e) =>
+                    setWaItems((prev) =>
+                      prev.map((r, i) =>
+                        i === idx
+                          ? { ...r, quantityKg: Math.max(1, Number(e.target.value) || 1) }
+                          : r
+                      )
+                    )
+                  }
+                  className="min-h-[38px] w-20 rounded-xl border border-[#70452b]/20 bg-white px-3 py-1.5 text-xs text-[#28352a]"
+                />
+                <span className="text-xs text-[#5a6658]">kg</span>
+                {waItems.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWaItems((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    aria-label="Remove item"
+                    className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-[#70452b]/10 pt-4">
+            <label className="block text-xs font-semibold text-[#28352a]">
+              Courier Charge (₹) *
+              <input
+                type="number"
+                min={0}
+                max={10000}
+                value={waCourier}
+                onChange={(e) => setWaCourier(e.target.value)}
+                required
+                className="mt-1 block min-h-[40px] w-36 rounded-xl border border-[#70452b]/20 bg-white px-3 py-2 text-sm outline-none focus:border-[#70452b]"
+              />
+            </label>
+            <div className="text-right text-xs">
+              <p className="text-[#5a6658]">
+                Items: ₹{waItemsSubtotal} + Courier: ₹{Number(waCourier) || 0}
+              </p>
+              <p className="font-display text-lg font-bold text-[#28352a]">
+                Final Total: ₹{waEstimatedTotal}
+              </p>
+            </div>
+          </div>
+
+          {newOrderError && (
+            <p className="mt-3 text-xs font-semibold text-red-700" role="alert">
+              {newOrderError}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={newOrderBusy}
+            className="mt-4 inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#1f3a2b] px-5 py-2 text-xs font-semibold text-[#f6f8f1] disabled:opacity-50"
+          >
+            {newOrderBusy ? 'Saving Order…' : 'Save Order (Pending Payment)'}
+          </button>
+        </form>
+      )}
 
       <form
         onSubmit={handleSavePaymentSettings}
@@ -448,6 +754,30 @@ export function AdminPaymentsClient({
                       <span className="rounded-full bg-[#f4e8d2] px-2.5 py-0.5 text-[11px] font-semibold text-[#70452b]">
                         Order: {order.status}
                       </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          order.shiprocketStatus === 'created'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : order.shiprocketStatus === 'failed' ||
+                                order.shiprocketStatus === 'retry_required'
+                              ? 'bg-red-100 text-red-800'
+                              : order.shiprocketStatus === 'processing'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-stone-100 text-stone-700'
+                        }`}
+                      >
+                        <Truck className="h-3 w-3" />
+                        Shiprocket:{' '}
+                        {order.shiprocketStatus === 'created'
+                          ? `Successfully Created (#${order.shiprocketOrderId})`
+                          : order.shiprocketStatus === 'failed'
+                            ? 'Creation Failed'
+                            : order.shiprocketStatus === 'retry_required'
+                              ? 'Retry Required'
+                              : order.shiprocketStatus === 'processing'
+                                ? 'Processing'
+                                : 'Pending'}
+                      </span>
                     </div>
                     <p className="mt-1 text-xs text-[#5a6658]">
                       Created: {new Date(order.createdAt).toLocaleString()}
@@ -576,7 +906,8 @@ export function AdminPaymentsClient({
                       </button>
                     )}
 
-                    {order.paymentStatus === 'PENDING_VERIFICATION' && (
+                    {(order.paymentStatus === 'PENDING_VERIFICATION' ||
+                      order.paymentStatus === 'AWAITING_PAYMENT') && (
                       <div className="space-y-2">
                         <div className="flex gap-2">
                           <button
@@ -588,7 +919,7 @@ export function AdminPaymentsClient({
                             className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#2f6f44] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            Approve
+                            Payment Verified
                           </button>
                           <button
                             type="button"
@@ -633,9 +964,50 @@ export function AdminPaymentsClient({
                     )}
 
                     {order.paymentStatus === 'VERIFIED' && (
-                      <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#dce9d5] py-2 text-xs font-semibold text-[#2f6f44]">
-                        <ShieldCheck className="h-4 w-4" />
-                        Verified &amp; Confirmed
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-center gap-1.5 rounded-xl bg-[#dce9d5] py-2 text-xs font-semibold text-[#2f6f44]">
+                          <ShieldCheck className="h-4 w-4" />
+                          Verified &amp; Confirmed
+                        </div>
+
+                        {order.shiprocketStatus === 'created' &&
+                        order.shiprocketOrderId ? (
+                          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-900">
+                            <p className="font-semibold">
+                              Shiprocket ID #{order.shiprocketOrderId}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-emerald-700">
+                              Manual AWB / pickup in Shiprocket dashboard
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            {order.shiprocketLastError && (
+                              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-800">
+                                {order.shiprocketLastError}
+                              </p>
+                            )}
+                            <button
+                              type="button"
+                              disabled={
+                                actionBusyId === order.orderId ||
+                                order.shiprocketStatus === 'processing'
+                              }
+                              onClick={() =>
+                                void handleShiprocketSync(order.orderId)
+                              }
+                              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#1f3a2b] px-4 py-2 text-xs font-semibold text-[#f6f8f1] disabled:opacity-50"
+                            >
+                              <Package className="h-3.5 w-3.5" />
+                              {actionBusyId === order.orderId
+                                ? 'Creating in Shiprocket…'
+                                : order.shiprocketStatus === 'failed' ||
+                                    order.shiprocketStatus === 'retry_required'
+                                  ? 'Retry Shiprocket'
+                                  : 'Create in Shiprocket'}
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

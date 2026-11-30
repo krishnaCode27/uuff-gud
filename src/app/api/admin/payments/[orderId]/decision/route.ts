@@ -30,9 +30,12 @@ export async function POST(
     };
 
     if (body.decision === 'APPROVE') {
-      if (order.paymentStatus !== 'PENDING_VERIFICATION') {
+      if (
+        order.paymentStatus !== 'PENDING_VERIFICATION' &&
+        order.paymentStatus !== 'AWAITING_PAYMENT'
+      ) {
         return NextResponse.json(
-          { error: 'Only pending payments can be approved.' },
+          { error: 'Only pending payments can be verified.' },
           { status: 400 }
         );
       }
@@ -40,17 +43,21 @@ export async function POST(
       const now = new Date().toISOString();
       order.paymentStatus = 'VERIFIED';
       order.status = 'CONFIRMED';
+      order.paymentVerifiedBy = 'admin';
       order.rejectionReason = null;
       order.verifiedAt = now;
       order.updatedAt = now;
+      if (!order.shiprocketStatus) {
+        order.shiprocketStatus = 'not_created';
+      }
 
       await saveOrder(order);
       await appendAuditLog(
         'PAYMENT_APPROVED',
         'admin',
         order.orderId,
-        `Payment verified and order confirmed (UTR: ${
-          order.paymentSubmission?.utr ?? 'N/A'
+        `Payment manually verified by admin (UTR: ${
+          order.paymentSubmission?.utr ? 'provided' : 'manual'
         })`
       );
 

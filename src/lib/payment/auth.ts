@@ -5,12 +5,15 @@ export const ADMIN_COOKIE_NAME = 'uufff_admin_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 function getSessionSecret(): string | null {
-  const secret =
-    process.env.ADMIN_SESSION_SECRET ||
-    process.env.ADMIN_PASSWORD_HASH ||
-    process.env.ADMIN_PASSWORD ||
-    '';
-  return secret.length > 0 ? secret : null;
+  const dedicated =
+    process.env.AUTH_SECRET || process.env.ADMIN_SESSION_SECRET || '';
+  if (dedicated.length > 0) return dedicated;
+  if (process.env.NODE_ENV === 'production') {
+    return null;
+  }
+  const devFallback =
+    process.env.ADMIN_PASSWORD_HASH || process.env.ADMIN_PASSWORD || '';
+  return devFallback.length > 0 ? devFallback : null;
 }
 
 export function isAdminPasswordConfigured(): boolean {

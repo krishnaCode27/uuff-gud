@@ -4,6 +4,36 @@ export const paymentConfig = {
   allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'] as const,
 } as const;
 
+export interface ShiprocketPackageConfig {
+  perKgGrossWeightKg: number;
+  lengthCm: number;
+  breadthCm: number;
+  heightCm: number;
+  pickupLocation: string;
+}
+
+function parsePositiveNumber(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+/**
+ * Configurable package weight and dimensions for Shiprocket adhoc orders.
+ * Each 1 kg pouch + protective packaging defaults to 1.08 kg unless overridden.
+ */
+export function getShiprocketPackageConfig(): ShiprocketPackageConfig {
+  return {
+    perKgGrossWeightKg: parsePositiveNumber(
+      process.env.DEFAULT_PACKAGE_WEIGHT_KG,
+      1.08
+    ),
+    lengthCm: parsePositiveNumber(process.env.DEFAULT_PACKAGE_LENGTH_CM, 22),
+    breadthCm: parsePositiveNumber(process.env.DEFAULT_PACKAGE_BREADTH_CM, 16),
+    heightCm: parsePositiveNumber(process.env.DEFAULT_PACKAGE_HEIGHT_CM, 10),
+    pickupLocation: (process.env.SHIPROCKET_PICKUP_LOCATION || 'Primary').trim(),
+  };
+}
+
 export function buildUpiPaymentUri({
   upiId,
   payeeName,
@@ -43,4 +73,3 @@ export function calculateCourierCharges(state: string, totalKg: number): number 
   const perExtraKg = isLocalNcr ? 20 : 30;
   return base + Math.max(0, safeKg - 1) * perExtraKg;
 }
-

@@ -6,6 +6,13 @@ export type PaymentStatus =
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED';
 
+export type ShiprocketSyncStatus =
+  | 'not_created'
+  | 'processing'
+  | 'created'
+  | 'failed'
+  | 'retry_required';
+
 export interface OrderItemRecord {
   slug: string;
   name: string;
@@ -17,6 +24,7 @@ export interface OrderItemRecord {
 export interface CustomerDetails {
   name: string;
   phone: string;
+  email?: string;
   address: string;
   city: string;
   state: string;
@@ -46,6 +54,7 @@ export interface PaymentSubmission {
 export interface OrderRecord {
   orderId: string;
   idempotencyKey: string;
+  source?: 'checkout' | 'admin_whatsapp';
   items: OrderItemRecord[];
   totalKg: number;
   subtotal: number;
@@ -54,6 +63,7 @@ export interface OrderRecord {
   customer: CustomerDetails;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentVerifiedBy?: string | null;
   rejectionReason: string | null;
   paymentSubmission: PaymentSubmission | null;
   paymentHistory: PaymentSubmission[];
@@ -61,6 +71,14 @@ export interface OrderRecord {
   updatedAt: string;
   verifiedAt: string | null;
   qrSessionExpiresAt?: string;
+  // Shiprocket sync fields (manual admin-triggered only after payment verification)
+  shiprocketStatus?: ShiprocketSyncStatus;
+  shiprocketOrderId?: number | null;
+  shiprocketShipmentId?: number | null;
+  shiprocketAttempts?: number;
+  shiprocketLastError?: string | null;
+  shiprocketLastAttemptAt?: string | null;
+  shiprocketCreatedAt?: string | null;
 }
 
 export interface AuditLogEntry {
@@ -71,4 +89,3 @@ export interface AuditLogEntry {
   orderId: string;
   details: string;
 }
-

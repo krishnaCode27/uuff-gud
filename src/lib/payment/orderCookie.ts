@@ -5,12 +5,15 @@ import type { OrderRecord } from '@/lib/payment/types';
 export const ORDER_COOKIE_NAME = 'uufff_order_session';
 
 function getOrderHmacSecret(): string {
-  return (
+  const secret =
     process.env.ORDER_COOKIE_SECRET ||
-    process.env.ADMIN_SESSION_SECRET ||
-    process.env.ADMIN_PASSWORD ||
-    'uufff-order-session-hmac'
-  );
+    process.env.AUTH_SECRET ||
+    process.env.ADMIN_SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('ORDER_COOKIE_SECRET or AUTH_SECRET must be set in production.');
+  }
+  return process.env.ADMIN_PASSWORD || 'uufff-dev-order-session-hmac';
 }
 
 /**
