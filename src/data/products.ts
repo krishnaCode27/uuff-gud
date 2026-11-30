@@ -27,53 +27,59 @@ export interface MakingStage {
 
 export const flavours: Flavour[] = [
   {
-    slug: 'original',
-    name: 'Original Gud (Traditional Jaggery)',
-    price: 229,
-    image: '/images/products/original.jpg',
-    backImage: '/images/products/original-back.jpg',
+    slug: 'mixed-dry-fruit',
+    name: 'Mixed Dry Fruit Gud',
+    price: 489,
+    image: '/images/products/mixed-dry-fruit.jpg',
+    backImage: '/images/products/mixed-dry-fruit-back.jpg',
     intro:
-      'Pure, unrefined sugarcane jaggery crafted in the time-honoured Indian tradition.',
-    description: 'A classic, traditional jaggery flavour.',
-    ingredients: ['Jaggery (from Sugarcane)'],
+      'Our signature medley combining traditional jaggery with an assortment of rich nuts and seeds.',
+    description: 'A blend of jaggery and mixed dry fruits.',
+    ingredients: [
+      'Jaggery',
+      'Almonds',
+      'Cashews',
+      'Walnuts',
+      'Sesame Seeds',
+      'Pistachio',
+    ],
     flavourHighlight:
-      'Celebrates the natural, earthy caramel notes of traditionally prepared sugarcane jaggery with nothing extra added.',
+      'Brings together multiple textures and nutty notes in one generous, traditional treat.',
     highlights: [
-      '100% natural sugarcane jaggery',
-      'Prepared using traditional open-pan boiling',
+      'Loaded with almonds, cashews, walnuts, pistachios & sesame seeds',
+      'Multi-layered crunch and rich traditional jaggery flavour',
       'No artificial colours, flavours or preservatives',
       '1 kg sealed pouch pack',
     ],
     whyYouWillLoveIt: [
       {
-        title: 'Pure Traditional Taste',
+        title: 'Best of All Nuts & Seeds',
         detail:
-          'Rich, natural caramel warmth from fresh sugarcane juice without artificial additives.',
+          'Combines five wholesome dry fruits and seeds in one balanced, flavourful cube.',
       },
       {
-        title: 'Everyday Kitchen Versatile',
+        title: 'Rich Texture & Satiety',
         detail:
-          'Ideal as a traditional post-meal sweet or natural sweetener in chai, desserts, and everyday cooking.',
+          '10.8 g protein and 4.8 g dietary fibre per 100 g from the assorted nuts and seeds.',
       },
       {
-        title: 'Small-Batch Open-Pan Craft',
+        title: 'Traditional Indian Heritage',
         detail:
-          'Slowly concentrated in traditional open pans to preserve authentic texture and aroma.',
+          'Prepared in open pans from fresh sugarcane juice for genuine homemade taste.',
       },
     ],
     benefits: [
-      'Provides quick energy.',
-      'Contains small amounts of minerals such as iron and potassium.',
-      'Traditionally used as a natural sweetener.',
-      'Alternative to refined sugar, though it is still a form of sugar.',
+      'Combines nutrients from different nuts.',
+      'Provides healthy fats, protein and dietary fibre.',
+      'Contains vitamins, minerals and antioxidants.',
     ],
     nutritionPer100g: [
-      { label: 'Energy', per100g: '483 kcal' },
-      { label: 'Protein', per100g: '0.4 g' },
-      { label: 'Total Carbohydrate', per100g: '95.1 g' },
-      { label: 'Total Sugars', per100g: '93.5 g' },
-      { label: 'Total Fat', per100g: '0.1 g' },
-      { label: 'Dietary Fibre', per100g: '0.4 g' },
+      { label: 'Energy', per100g: '433 kcal' },
+      { label: 'Protein', per100g: '10.8 g' },
+      { label: 'Total Carbohydrate', per100g: '61.8 g' },
+      { label: 'Total Sugars', per100g: '56.2 g' },
+      { label: 'Total Fat', per100g: '15.7 g' },
+      { label: 'Dietary Fibre', per100g: '4.8 g' },
     ],
   },
   {
@@ -273,59 +279,53 @@ export const flavours: Flavour[] = [
     ],
   },
   {
-    slug: 'mixed-dry-fruit',
-    name: 'Mixed Dry Fruit Gud',
-    price: 489,
-    image: '/images/products/mixed-dry-fruit.jpg',
-    backImage: '/images/products/mixed-dry-fruit-back.jpg',
+    slug: 'original',
+    name: 'Original Gud (Traditional Jaggery)',
+    price: 229,
+    image: '/images/products/original.jpg',
+    backImage: '/images/products/original-back.jpg',
     intro:
-      'Our signature medley combining traditional jaggery with an assortment of rich nuts and seeds.',
-    description: 'A blend of jaggery and mixed dry fruits.',
-    ingredients: [
-      'Jaggery',
-      'Almonds',
-      'Cashews',
-      'Walnuts',
-      'Sesame Seeds',
-      'Pistachio',
-    ],
+      'Pure, unrefined sugarcane jaggery crafted in the time-honoured Indian tradition.',
+    description: 'A classic, traditional jaggery flavour.',
+    ingredients: ['Jaggery (from Sugarcane)'],
     flavourHighlight:
-      'Brings together multiple textures and nutty notes in one generous, traditional treat.',
+      'Celebrates the natural, earthy caramel notes of traditionally prepared sugarcane jaggery with nothing extra added.',
     highlights: [
-      'Loaded with almonds, cashews, walnuts, pistachios & sesame seeds',
-      'Multi-layered crunch and rich traditional jaggery flavour',
+      '100% natural sugarcane jaggery',
+      'Prepared using traditional open-pan boiling',
       'No artificial colours, flavours or preservatives',
       '1 kg sealed pouch pack',
     ],
     whyYouWillLoveIt: [
       {
-        title: 'Best of All Nuts & Seeds',
+        title: 'Pure Traditional Taste',
         detail:
-          'Combines five wholesome dry fruits and seeds in one balanced, flavourful cube.',
+          'Rich, natural caramel warmth from fresh sugarcane juice without artificial additives.',
       },
       {
-        title: 'Rich Texture & Satiety',
+        title: 'Everyday Kitchen Versatile',
         detail:
-          '10.8 g protein and 4.8 g dietary fibre per 100 g from the assorted nuts and seeds.',
+          'Ideal as a traditional post-meal sweet or natural sweetener in chai, desserts, and everyday cooking.',
       },
       {
-        title: 'Traditional Indian Heritage',
+        title: 'Small-Batch Open-Pan Craft',
         detail:
-          'Prepared in open pans from fresh sugarcane juice for genuine homemade taste.',
+          'Slowly concentrated in traditional open pans to preserve authentic texture and aroma.',
       },
     ],
     benefits: [
-      'Combines nutrients from different nuts.',
-      'Provides healthy fats, protein and dietary fibre.',
-      'Contains vitamins, minerals and antioxidants.',
+      'Provides quick energy.',
+      'Contains small amounts of minerals such as iron and potassium.',
+      'Traditionally used as a natural sweetener.',
+      'Alternative to refined sugar, though it is still a form of sugar.',
     ],
     nutritionPer100g: [
-      { label: 'Energy', per100g: '433 kcal' },
-      { label: 'Protein', per100g: '10.8 g' },
-      { label: 'Total Carbohydrate', per100g: '61.8 g' },
-      { label: 'Total Sugars', per100g: '56.2 g' },
-      { label: 'Total Fat', per100g: '15.7 g' },
-      { label: 'Dietary Fibre', per100g: '4.8 g' },
+      { label: 'Energy', per100g: '483 kcal' },
+      { label: 'Protein', per100g: '0.4 g' },
+      { label: 'Total Carbohydrate', per100g: '95.1 g' },
+      { label: 'Total Sugars', per100g: '93.5 g' },
+      { label: 'Total Fat', per100g: '0.1 g' },
+      { label: 'Dietary Fibre', per100g: '0.4 g' },
     ],
   },
   {

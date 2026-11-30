@@ -1,5 +1,3 @@
 {
-  "/api/orders/[orderId]/refresh-qr/route": "app/api/orders/[orderId]/refresh-qr/route.js",
-  "/page": "app/page.js",
-  "/payment/[orderId]/page": "app/payment/[orderId]/page.js"
+  "/page": "app/page.js"
 }
