@@ -24,53 +24,122 @@ const ocr = require('../.tmp-test-build/lib/payment/ocr.js');
 const store = require('../.tmp-test-build/lib/payment/store.js');
 const config = require('../.tmp-test-build/lib/payment/config.js');
 
-test('Admin authentication: scrypt hash verification & session token integrity', () => {
+test('Admin authentication: scrypt hash verification, session integrity, revocation, and production secret enforcement', async () => {
   const salt = 'test-salt-1234';
   const password = 'SuperStrongAdminPassword!2026';
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
 
   process.env.ADMIN_PASSWORD_HASH = `${salt}:${hash}`;
-  process.env.ADMIN_SESSION_SECRET = 'test-hmac-secret-key';
+  process.env.AUTH_SECRET = 'test-hmac-secret-key';
+  delete process.env.ADMIN_SESSION_SECRET;
 
   assert.equal(auth.isAdminPasswordConfigured(), true);
+  assert.equal(auth.isAdminSessionSecretConfigured(), true);
   assert.equal(auth.verifyAdminPassword(password), true);
   assert.equal(auth.verifyAdminPassword('wrong-password'), false);
   assert.equal(auth.verifyAdminPassword(''), false);
 
+  // Malformed scrypt hash must fail safely
+  const savedHash = process.env.ADMIN_PASSWORD_HASH;
+  process.env.ADMIN_PASSWORD_HASH = `${salt}:not-valid-hex`;
+  assert.equal(auth.verifyAdminPassword(password), false);
+  process.env.ADMIN_PASSWORD_HASH = savedHash;
+
   const token = auth.createAdminSessionToken();
   assert.equal(auth.verifyAdminSessionToken(token), true);
+  assert.equal(await auth.verifyAdminSessionTokenAsync(token), true);
 
   // Tampered token must fail
   const tampered = token.slice(0, -4) + 'dead';
   assert.equal(auth.verifyAdminSessionToken(tampered), false);
 
   // Expired token must fail
-  const oldPayload = `admin:${Date.now() - 9 * 60 * 60 * 1000}:abcd1234`;
+  const oldPayload = `admin:${Date.now() - 9 * 60 * 60 * 1000}:abcd1234:fp1234`;
   const oldSig = crypto
-    .createHmac('sha256', process.env.ADMIN_SESSION_SECRET)
+    .createHmac('sha256', process.env.AUTH_SECRET)
     .update(oldPayload)
     .digest('hex');
   assert.equal(auth.verifyAdminSessionToken(`${oldPayload}.${oldSig}`), false);
+
+  // Logout revocation must invalidate the token immediately
+  await auth.revokeAdminSessionToken(token);
+  assert.equal(await auth.verifyAdminSessionTokenAsync(token), false);
+
+  // Password change must invalidate previously issued tokens
+  const tokenBeforePwdChange = auth.createAdminSessionToken();
+  assert.equal(await auth.verifyAdminSessionTokenAsync(tokenBeforePwdChange), true);
+  process.env.ADMIN_PASSWORD_HASH = `${salt}:${'a'.repeat(128)}`;
+  assert.equal(await auth.verifyAdminSessionTokenAsync(tokenBeforePwdChange), false);
+  process.env.ADMIN_PASSWORD_HASH = savedHash;
+
+  // Production without AUTH_SECRET / ADMIN_SESSION_SECRET must fail closed
+  const prevNodeEnv = process.env.NODE_ENV;
+  const prevAuthSecret = process.env.AUTH_SECRET;
+  try {
+    process.env.NODE_ENV = 'production';
+    delete process.env.AUTH_SECRET;
+    delete process.env.ADMIN_SESSION_SECRET;
+    assert.equal(auth.isAdminSessionSecretConfigured(), false);
+    assert.equal(auth.verifyAdminSessionToken(tokenBeforePwdChange), false);
+  } finally {
+    process.env.NODE_ENV = prevNodeEnv;
+    process.env.AUTH_SECRET = prevAuthSecret;
+  }
 });
 
-test('CSRF protection: isSameOriginRequest blocks cross-origin requests', () => {
-  const sameOriginReq = new Request('https://tridevanaturals.netlify.app/api/orders', {
+test('CSRF protection: isSameOriginRequest validates canonical Vercel origins and blocks missing/spoofed/malicious origins', () => {
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://tridevanaturals.vercel.app';
+  process.env.VERCEL_URL = 'uuff-git-feature-shiprocket.vercel.app';
+
+  // Legitimate Vercel production origin
+  const prodReq = new Request('https://tridevanaturals.vercel.app/api/admin/login', {
     method: 'POST',
     headers: {
-      host: 'tridevanaturals.netlify.app',
-      origin: 'https://tridevanaturals.netlify.app',
+      host: 'tridevanaturals.vercel.app',
+      origin: 'https://tridevanaturals.vercel.app',
     },
   });
-  assert.equal(auth.isSameOriginRequest(sameOriginReq), true);
+  assert.equal(auth.isSameOriginRequest(prodReq), true);
 
-  const evilOriginReq = new Request('https://tridevanaturals.netlify.app/api/orders', {
+  // Legitimate Vercel preview origin
+  const previewReq = new Request('https://uuff-git-feature-shiprocket.vercel.app/api/admin/login', {
     method: 'POST',
     headers: {
-      host: 'tridevanaturals.netlify.app',
+      host: 'uuff-git-feature-shiprocket.vercel.app',
+      origin: 'https://uuff-git-feature-shiprocket.vercel.app',
+    },
+  });
+  assert.equal(auth.isSameOriginRequest(previewReq), true);
+
+  // Missing Origin header must be rejected
+  const missingOriginReq = new Request('https://tridevanaturals.vercel.app/api/admin/login', {
+    method: 'POST',
+    headers: {
+      host: 'tridevanaturals.vercel.app',
+    },
+  });
+  assert.equal(auth.isSameOriginRequest(missingOriginReq), false);
+
+  // Malicious cross-origin must be rejected
+  const evilOriginReq = new Request('https://tridevanaturals.vercel.app/api/admin/login', {
+    method: 'POST',
+    headers: {
+      host: 'tridevanaturals.vercel.app',
       origin: 'https://evil-attacker.example',
     },
   });
   assert.equal(auth.isSameOriginRequest(evilOriginReq), false);
+
+  // Host mismatch / spoofed x-forwarded-host must be rejected
+  const hostMismatchReq = new Request('https://tridevanaturals.vercel.app/api/admin/login', {
+    method: 'POST',
+    headers: {
+      host: 'tridevanaturals.vercel.app',
+      'x-forwarded-host': 'evil-attacker.example',
+      origin: 'https://evil-attacker.example',
+    },
+  });
+  assert.equal(auth.isSameOriginRequest(hostMismatchReq), false);
 });
 
 test('File upload validation: magic bytes, 5MB limit, and 8000x8000 pixel bomb protection', () => {

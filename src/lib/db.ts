@@ -25,6 +25,12 @@ async function ensureIndexes(db: Db): Promise<void> {
     db
       .collection('rate_limits')
       .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    db
+      .collection('revoked_sessions')
+      .createIndex({ jti: 1 }, { unique: true }),
+    db
+      .collection('revoked_sessions')
+      .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
   ]);
 }
 

@@ -149,6 +149,52 @@ export function checkAdminLoginRateLimit(ip: string): boolean {
   return checkRateLimitSync(`admin_login:${ip}`, 5, 15 * 60 * 1000);
 }
 
+/**
+ * Distributed login rate limiter: uses MongoDB `rate_limits` TTL collection
+ * when DATABASE_URL is configured (shared across serverless instances),
+ * falling back to in-memory only in local dev/test without DATABASE_URL.
+ */
+export async function checkAdminLoginRateLimitDistributed(
+  ip: string
+): Promise<boolean> {
+  return checkDistributedRateLimit(`admin_login:${ip}`, 5, 15 * 60 * 1000);
+}
+
+const revokedJtisMemory = new Map<string, number>();
+
+export async function revokeSessionJti(
+  jti: string,
+  expiresAtMs: number
+): Promise<void> {
+  if (!jti) return;
+  if (isDatabaseConfigured()) {
+    const db = await getMongoDb();
+    await db.collection('revoked_sessions').replaceOne(
+      { jti },
+      { jti, expiresAt: new Date(expiresAtMs) },
+      { upsert: true }
+    );
+    return;
+  }
+  revokedJtisMemory.set(jti, expiresAtMs);
+}
+
+export async function isSessionJtiRevoked(jti: string): Promise<boolean> {
+  if (!jti) return true;
+  if (isDatabaseConfigured()) {
+    const db = await getMongoDb();
+    const doc = await db.collection('revoked_sessions').findOne({ jti });
+    return Boolean(doc);
+  }
+  const exp = revokedJtisMemory.get(jti);
+  if (!exp) return false;
+  if (exp <= Date.now()) {
+    revokedJtisMemory.delete(jti);
+    return false;
+  }
+  return true;
+}
+
 export function checkOrderLookupRateLimit(ip: string): boolean {
   return checkRateLimitSync(`order_lookup:${ip}`, 30, 10 * 60 * 1000);
 }
