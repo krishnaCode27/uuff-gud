@@ -9,6 +9,10 @@ export const site = {
    * (taken from the official product packaging).
    */
   whatsappNumber: '918570025040',
+  /**
+   * Dedicated WhatsApp number for order confirmations and payment details (+91 97182 13535).
+   */
+  orderWhatsappNumber: '919718213535',
   email: 'info.uufff@gmail.com',
   fssai: '23326009002835',
   address:
