@@ -58,6 +58,14 @@
   },
   "dynamicRoutes": [
     {
+      "page": "/api/admin/orders/[orderId]/shiprocket",
+      "regex": "^/api/admin/orders/([^/]+?)/shiprocket(?:/)?$",
+      "routeKeys": {
+        "nxtPorderId": "nxtPorderId"
+      },
+      "namedRegex": "^/api/admin/orders/(?<nxtPorderId>[^/]+?)/shiprocket(?:/)?$"
+    },
+    {
       "page": "/api/admin/payments/[orderId]/decision",
       "regex": "^/api/admin/payments/([^/]+?)/decision(?:/)?$",
       "routeKeys": {
@@ -138,6 +146,12 @@
       "namedRegex": "^/api/admin/login(?:/)?$"
     },
     {
+      "page": "/api/admin/orders",
+      "regex": "^/api/admin/orders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/orders(?:/)?$"
+    },
+    {
       "page": "/api/admin/payment-settings",
       "regex": "^/api/admin/payment\\-settings(?:/)?$",
       "routeKeys": {},
@@ -154,6 +168,12 @@
       "regex": "^/api/admin/payments(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/admin/payments(?:/)?$"
+    },
+    {
+      "page": "/api/cron/shiprocket-reconcile",
+      "regex": "^/api/cron/shiprocket\\-reconcile(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cron/shiprocket\\-reconcile(?:/)?$"
     },
     {
       "page": "/api/orders",

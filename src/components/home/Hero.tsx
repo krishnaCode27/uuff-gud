@@ -48,7 +48,7 @@ export function Hero() {
           className="pointer-events-none absolute inset-0 z-0"
         >
           <Image
-            src="/images/hero/hero-banner.jpg"
+            src="/images/hero/hero-banner-mix.jpg"
             alt={`${site.brand} – ${site.tagline} Pure Jaggery`}
             fill
             priority

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { getMongoDb, isDatabaseConfigured } from '@/lib/db';
+import { isAdminAuthenticated } from '@/lib/payment/auth';
 import { readSignedOrderFromCookies } from '@/lib/payment/orderCookie';
 import type {
   AuditLogEntry,
@@ -290,6 +291,30 @@ export async function getOrderByIdOrCookie(
   const local = await getOrderById(orderId);
   if (local) return local;
   const fromCookie = await readSignedOrderFromCookies(orderId);
+  if (fromCookie) {
+    await saveOrder(fromCookie);
+    return fromCookie;
+  }
+  return null;
+}
+
+/**
+ * IDOR-safe order lookup for customer/payment endpoints:
+ * requires either a valid signed HttpOnly order session cookie matching `orderId`
+ * or an authenticated admin session.
+ */
+export async function getAuthorizedOrder(
+  orderId: string
+): Promise<OrderRecord | null> {
+  const [fromCookie, isAdmin] = await Promise.all([
+    readSignedOrderFromCookies(orderId),
+    isAdminAuthenticated(),
+  ]);
+  if (!fromCookie && !isAdmin) {
+    return null;
+  }
+  const local = await getOrderById(orderId);
+  if (local) return local;
   if (fromCookie) {
     await saveOrder(fromCookie);
     return fromCookie;

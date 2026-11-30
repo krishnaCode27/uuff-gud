@@ -15,6 +15,7 @@
   },
   "include": [
     "src/lib/payment/**/*.ts",
+    "src/lib/checkout/**/*.ts",
     "src/lib/shiprocket.ts",
     "src/lib/db.ts",
     "src/data/**/*.ts"

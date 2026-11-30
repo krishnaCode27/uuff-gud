@@ -6,8 +6,9 @@ import {
   ORDER_COOKIE_NAME,
 } from '@/lib/payment/orderCookie';
 import {
-  checkOrderLookupRateLimit,
-  getOrderByIdOrCookie,
+  checkDistributedRateLimit,
+  getAuthorizedOrder,
+  getTrustedClientIp,
   saveOrder,
 } from '@/lib/payment/store';
 
@@ -19,9 +20,14 @@ export async function POST(
     return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
   }
 
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-  if (!checkOrderLookupRateLimit(ip)) {
+  const ip = getTrustedClientIp(req);
+  if (
+    !(await checkDistributedRateLimit(
+      `order_lookup:${ip}`,
+      30,
+      10 * 60 * 1000
+    ))
+  ) {
     return NextResponse.json(
       { error: 'Too many requests. Please wait a few minutes.' },
       { status: 429 }
@@ -29,7 +35,7 @@ export async function POST(
   }
 
   const { orderId } = await context.params;
-  const order = await getOrderByIdOrCookie(orderId);
+  const order = await getAuthorizedOrder(orderId);
   if (!order) {
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
   }

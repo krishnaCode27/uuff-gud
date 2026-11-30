@@ -23,6 +23,7 @@ const imageValidation = require('../.tmp-test-build/lib/payment/imageValidation.
 const ocr = require('../.tmp-test-build/lib/payment/ocr.js');
 const store = require('../.tmp-test-build/lib/payment/store.js');
 const config = require('../.tmp-test-build/lib/payment/config.js');
+const orderCookie = require('../.tmp-test-build/lib/payment/orderCookie.js');
 
 test('Admin authentication: scrypt hash verification, session integrity, revocation, and production secret enforcement', async () => {
   const salt = 'test-salt-1234';
@@ -215,4 +216,58 @@ test('Customer privacy masking & server-side courier calculation', () => {
   assert.equal(store.maskCustomerName('Ashish Maan'), 'Ashish M***');
   assert.equal(config.calculateCourierCharges('Delhi', 2), 80);
   assert.equal(config.calculateCourierCharges('Maharashtra', 2), 120);
+});
+
+test('IDOR & IP spoofing protections: signed order cookie & trusted client IP', () => {
+  process.env.ORDER_COOKIE_SECRET = 'test-order-cookie-secret';
+  const order = {
+    orderId: 'UUFFF-20261130-AAAABBBBCCCCDDDD',
+    idempotencyKey: 'idem-1',
+    items: [],
+    totalKg: 1,
+    subtotal: 589,
+    courierCharges: 60,
+    totalAmount: 649,
+    customer: {
+      name: 'Rohan',
+      phone: '9876543210',
+      address: 'Road 1',
+      city: 'Delhi',
+      state: 'Delhi',
+      pin: '110074',
+    },
+    status: 'PENDING',
+    paymentStatus: 'AWAITING_PAYMENT',
+    rejectionReason: null,
+    paymentSubmission: null,
+    paymentHistory: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    verifiedAt: null,
+  };
+
+  const cookieVal = orderCookie.createSignedOrderCookieValue(order);
+  assert.ok(
+    orderCookie.verifySignedOrderCookieValue(
+      cookieVal,
+      'UUFFF-20261130-AAAABBBBCCCCDDDD'
+    )
+  );
+  // Accessing another orderId with this cookie must fail (IDOR protection)
+  assert.equal(
+    orderCookie.verifySignedOrderCookieValue(
+      cookieVal,
+      'UUFFF-20261130-9999999999999999'
+    ),
+    null
+  );
+
+  // Spoofed first x-forwarded-for entry must be ignored in favor of trusted platform header
+  const spoofReq = new Request('https://tridevanaturals.vercel.app/api/orders', {
+    headers: {
+      'x-forwarded-for': '1.2.3.4, 203.0.113.9',
+      'x-vercel-forwarded-for': '203.0.113.9',
+    },
+  });
+  assert.equal(store.getTrustedClientIp(spoofReq), '203.0.113.9');
 });
