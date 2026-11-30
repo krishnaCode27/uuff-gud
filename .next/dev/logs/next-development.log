@@ -2,3 +2,17 @@
 {"timestamp":"00:00:11.694","source":"Server","level":"LOG","message":"○ Compiling / ..."}
 {"timestamp":"00:00:21.323","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
 {"timestamp":"00:06:22.012","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:25:23.854","source":"Server","level":"LOG","message":"✓ Compiled in 441ms"}
+{"timestamp":"00:25:24.577","source":"Server","level":"WARN","message":"⚠ Fast Refresh had to perform a full reload when ./src/components/bag/BagProvider.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload"}
+{"timestamp":"00:25:25.914","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:25:32.224","source":"Server","level":"LOG","message":"✓ Compiled in 359ms"}
+{"timestamp":"00:25:33.656","source":"Server","level":"WARN","message":"⚠ Fast Refresh had to perform a full reload when ./src/components/bag/BagProvider.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload"}
+{"timestamp":"00:25:34.517","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:25:37.392","source":"Server","level":"WARN","message":"⚠ Fast Refresh had to perform a full reload when ./src/components/bag/BagProvider.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload"}
+{"timestamp":"00:25:37.441","source":"Server","level":"LOG","message":"✓ Compiled in 407ms"}
+{"timestamp":"00:25:39.196","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:25:41.300","source":"Server","level":"LOG","message":"✓ Compiled in 275ms"}
+{"timestamp":"00:25:41.308","source":"Server","level":"WARN","message":"⚠ Fast Refresh had to perform a full reload when ./src/components/bag/BagProvider.tsx changed. Read more: https://nextjs.org/docs/messages/fast-refresh-reload"}
+{"timestamp":"00:25:42.740","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:25:45.632","source":"Server","level":"LOG","message":"✓ Compiled in 262ms"}
+{"timestamp":"00:25:49.407","source":"Server","level":"LOG","message":"✓ Compiled in 516ms"}

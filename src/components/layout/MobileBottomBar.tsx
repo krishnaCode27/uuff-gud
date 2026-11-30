@@ -18,7 +18,8 @@ type SectionTab = 'flavours' | 'benefits' | 'process';
  */
 export function MobileBottomBar() {
   const pathname = usePathname();
-  const { totalItems, openBag, isBagOpen, bagPulseKey } = useBag();
+  const { totalItems, openBag, isBagOpen, bagPulseKey, mobileBagIconRef } =
+    useBag();
   const [activeTab, setActiveTab] = useState<SectionTab>('flavours');
 
   useEffect(() => {
@@ -119,6 +120,7 @@ export function MobileBottomBar() {
 
         {/* Animated Bag Button */}
         <motion.button
+          ref={mobileBagIconRef}
           type="button"
           onClick={openBag}
           whileTap={{ scale: 0.88 }}

@@ -55,6 +55,7 @@ interface BagContextValue {
   isBagOpen: boolean;
   bagPulseKey: number;
   bagIconRef: RefObject<HTMLButtonElement | null>;
+  mobileBagIconRef: RefObject<HTMLButtonElement | null>;
   openBag: () => void;
   closeBag: () => void;
   addToBag: (
@@ -110,6 +111,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
   } | null>(null);
 
   const bagIconRef = useRef<HTMLButtonElement | null>(null);
+  const mobileBagIconRef = useRef<HTMLButtonElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -181,8 +183,19 @@ export function BagProvider({ children }: { children: ReactNode }) {
       }, 3200);
 
       // Visible parabolic fly-to-bag animation + floating "+1 kg" burst
-      if (!shouldReduceMotion && sourceRect && bagIconRef.current) {
-        const targetRect = bagIconRef.current.getBoundingClientRect();
+      const mobileRect = mobileBagIconRef.current?.getBoundingClientRect();
+      const navRect = bagIconRef.current?.getBoundingClientRect();
+      const targetRect =
+        typeof window !== 'undefined' &&
+        window.innerWidth < 768 &&
+        mobileRect &&
+        mobileRect.width > 0
+          ? mobileRect
+          : navRect && navRect.width > 0
+            ? navRect
+            : null;
+
+      if (!shouldReduceMotion && sourceRect && targetRect) {
         const thumbHalf = 36;
         const fromX = sourceRect.left + sourceRect.width / 2 - thumbHalf;
         const fromY = sourceRect.top + sourceRect.height / 2 - thumbHalf;
@@ -254,6 +267,7 @@ export function BagProvider({ children }: { children: ReactNode }) {
       isBagOpen,
       bagPulseKey,
       bagIconRef,
+      mobileBagIconRef,
       openBag,
       closeBag,
       addToBag,
