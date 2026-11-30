@@ -9,8 +9,9 @@ import {
 } from '@/lib/payment/orderCookie';
 import {
   appendAuditLog,
-  checkUploadRateLimit,
-  getOrderByIdOrCookie,
+  checkDistributedRateLimit,
+  getAuthorizedOrder,
+  getTrustedClientIp,
   hasDuplicateScreenshotHash,
   hasDuplicateUtr,
   saveOrder,
@@ -33,9 +34,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    if (!checkUploadRateLimit(ip)) {
+    const ip = getTrustedClientIp(req);
+    if (
+      !(await checkDistributedRateLimit(`upload:${ip}`, 6, 10 * 60 * 1000))
+    ) {
       return NextResponse.json(
         {
           error:
@@ -57,7 +59,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const order = await getOrderByIdOrCookie(orderId);
+    const order = await getAuthorizedOrder(orderId);
     if (!order) {
       return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
     }

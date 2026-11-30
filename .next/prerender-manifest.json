@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 93290,
+      "htmlSize": 93358,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -86,39 +86,11 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/checkout": {
-      "routeType": "page",
-      "response": "complete",
-      "compute": "static",
-      "htmlSize": 30374,
-      "experimentalBypassFor": [
-        {
-          "type": "header",
-          "key": "next-action"
-        },
-        {
-          "type": "header",
-          "key": "content-type",
-          "value": "multipart/form-data;.*"
-        }
-      ],
-      "initialRevalidateSeconds": false,
-      "srcRoute": "/checkout",
-      "dataRoute": "/checkout.rsc",
-      "allowHeader": [
-        "host",
-        "x-matched-path",
-        "x-prerender-revalidate",
-        "x-prerender-revalidate-if-generated",
-        "x-next-revalidated-tags",
-        "x-next-revalidate-tag-token"
-      ]
-    },
     "/products/akhrot": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 90669,
+      "htmlSize": 90707,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -146,7 +118,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 91461,
+      "htmlSize": 91499,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -174,7 +146,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 90631,
+      "htmlSize": 90669,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -202,7 +174,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 91198,
+      "htmlSize": 91236,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -230,7 +202,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 91014,
+      "htmlSize": 91052,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -258,7 +230,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 91313,
+      "htmlSize": 91351,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -286,7 +258,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 91421,
+      "htmlSize": 91459,
       "experimentalBypassFor": [
         {
           "type": "header",

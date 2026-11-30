@@ -15,7 +15,10 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   }
   const settings = await getPaymentSettings();
-  return NextResponse.json({ ...settings, hasQr: Boolean(settings.qrFilename) });
+  return NextResponse.json(
+    { ...settings, hasQr: Boolean(settings.qrFilename) },
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }
 
 export async function POST(req: Request) {

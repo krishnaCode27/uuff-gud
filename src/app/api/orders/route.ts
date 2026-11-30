@@ -8,9 +8,10 @@ import {
 } from '@/lib/payment/orderCookie';
 import {
   appendAuditLog,
-  checkOrderRateLimit,
+  checkDistributedRateLimit,
   findOrderByIdempotencyKey,
   generateOrderId,
+  getTrustedClientIp,
   saveOrder,
 } from '@/lib/payment/store';
 import type { OrderItemRecord, OrderRecord } from '@/lib/payment/types';
@@ -42,9 +43,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-    if (!checkOrderRateLimit(ip)) {
+    const ip = getTrustedClientIp(req);
+    if (
+      !(await checkDistributedRateLimit(`order:${ip}`, 10, 10 * 60 * 1000))
+    ) {
       return NextResponse.json(
         { error: 'Too many order attempts. Please wait a few minutes.' },
         { status: 429 }
@@ -196,8 +198,7 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24,
     });
     return res;
-  } catch (err) {
-    console.error('Order creation error:', err);
+  } catch {
     return NextResponse.json(
       { error: 'Unable to create order.' },
       { status: 500 }

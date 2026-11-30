@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, ShoppingBag, Sparkles } from 'lucide-react';

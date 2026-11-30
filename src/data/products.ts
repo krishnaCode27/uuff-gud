@@ -37,11 +37,11 @@ export const flavours: Flavour[] = [
     description: 'A blend of jaggery and mixed dry fruits.',
     ingredients: [
       'Jaggery',
-      'Almonds',
-      'Cashews',
-      'Walnuts',
-      'Sesame Seeds',
-      'Pistachio',
+      'Almonds (Badam)',
+      'Cashews (Kaju)',
+      'Walnuts (Akhrot)',
+      'Sesame Seeds (Til)',
+      'Pistachio (Pista)',
     ],
     flavourHighlight:
       'Brings together multiple textures and nutty notes in one generous, traditional treat.',

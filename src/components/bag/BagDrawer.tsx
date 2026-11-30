@@ -72,7 +72,7 @@ export function BagDrawer() {
   }
 
   function handleConfirmOnWhatsApp() {
-    const cleanNumber = site.whatsappNumber.replace(/[^\d]/g, '');
+    const cleanNumber = site.orderWhatsappNumber.replace(/[^\d]/g, '');
     const message = buildWhatsAppOrderMessage();
 
     if (!cleanNumber) {

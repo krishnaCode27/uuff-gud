@@ -94,7 +94,7 @@ export function ProductDetailView({
   }
 
   function handleOrderViaWhatsApp() {
-    const cleanNumber = site.whatsappNumber.replace(/[^\d]/g, '');
+    const cleanNumber = site.orderWhatsappNumber.replace(/[^\d]/g, '');
     const message = [
       `Hello ${site.brand} – ${site.tagline}!`,
       '',

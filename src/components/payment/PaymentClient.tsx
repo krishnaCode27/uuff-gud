@@ -277,7 +277,7 @@ export function PaymentClient({
     .filter((line) => line !== undefined)
     .join('\n');
 
-  const whatsappPaymentUrl = `https://wa.me/${site.whatsappNumber.replace(
+  const whatsappPaymentUrl = `https://wa.me/${site.orderWhatsappNumber.replace(
     /[^\d]/g,
     ''
   )}?text=${encodeURIComponent(whatsappPaymentText)}`;
