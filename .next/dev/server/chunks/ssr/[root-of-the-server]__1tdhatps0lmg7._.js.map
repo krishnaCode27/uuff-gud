@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 46, "column": 0}, "map": {"version":3,"sources":["file:///D:/uuff/src/components/motion/MotionProvider.tsx"],"sourcesContent":["'use client';\n\nimport { MotionConfig } from 'framer-motion';\nimport type { ReactNode } from 'react';\n\n/**\n * Global Framer Motion configuration that respects the user's OS/browser\n * reduced-motion preference across all animated components.\n */\nexport function MotionProvider({ children }: { children: ReactNode }) {\n  return <MotionConfig reducedMotion=\"user\">{children}</MotionConfig>;\n}\n\n"],"names":["MotionProvider","children","reducedMotion"],"mappings":";;;;;AAEA;AAFA;;;AASO,SAASA,eAAe,EAAEC,QAAQ,EAA2B;IAClE,qBAAO,8OAAC,sMAAY;QAACC,eAAc;kBAAQD;;;;;;AAC7C"}}]
+}
