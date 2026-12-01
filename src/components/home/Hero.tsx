@@ -4,7 +4,9 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowDown } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
+import { ShopifyOrderButton } from '@/components/ui/ShopifyOrderButton';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { getShopifyStoreUrl } from '@/config/shopify';
 import { site } from '@/data/site';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -119,6 +121,12 @@ export function Hero() {
                 <ArrowDown className="h-4 w-4" />
               </motion.span>
             </motion.a>
+            <ShopifyOrderButton
+              url={getShopifyStoreUrl()}
+              allowStoreRoot
+              productName="Trideva Naturals Official Shopify Store"
+              className="w-full sm:w-auto"
+            />
             <motion.a
               href={whatsappUrl}
               target="_blank"

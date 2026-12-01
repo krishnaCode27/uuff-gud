@@ -3,7 +3,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import { OrderForm } from '@/components/order/OrderForm';
+import { ShopifyOrderButton } from '@/components/ui/ShopifyOrderButton';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { getShopifyStoreUrl } from '@/config/shopify';
 import { site } from '@/data/site';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -102,6 +104,12 @@ export function OrderInfo() {
           </ul>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <ShopifyOrderButton
+              url={getShopifyStoreUrl()}
+              allowStoreRoot
+              productName="Trideva Naturals Official Shopify Store"
+              className="w-full sm:w-auto"
+            />
             <a
               href={whatsappUrl}
               target="_blank"

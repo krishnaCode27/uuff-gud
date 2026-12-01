@@ -22,7 +22,10 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
+import { ShopifyIcon } from '@/components/ui/ShopifyIcon';
+import { ShopifyOrderButton } from '@/components/ui/ShopifyOrderButton';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { getShopifyProductUrl } from '@/config/shopify';
 import { site } from '@/data/site';
 import {
   buildSecureUpiAppLinks,
@@ -947,10 +950,65 @@ export function CheckoutClient({
           )}
 
           <div className="mt-6 space-y-3">
+            {(() => {
+              const primaryShopifyUrl =
+                items.length === 1
+                  ? getShopifyProductUrl(items[0].flavour.slug)
+                  : null;
+              const itemShopifyLinks = items
+                .map((item) => ({
+                  slug: item.flavour.slug,
+                  name: item.flavour.name,
+                  url: getShopifyProductUrl(item.flavour.slug),
+                }))
+                .filter(
+                  (entry): entry is { slug: string; name: string; url: string } =>
+                    Boolean(entry.url)
+                );
+
+              if (primaryShopifyUrl) {
+                return (
+                  <ShopifyOrderButton
+                    url={primaryShopifyUrl}
+                    productName={items[0].flavour.name}
+                  />
+                );
+              }
+
+              if (itemShopifyLinks.length > 0) {
+                return (
+                  <div className="rounded-2xl border-2 border-[#95BF47]/60 bg-gradient-to-br from-[#f6f8f1] to-[#e8efe2] p-3.5 shadow-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 text-xs font-bold text-[#1f3a2b]">
+                        <ShopifyIcon className="h-5 w-5" />
+                        Order via Shopify
+                      </span>
+                      <span className="rounded-full bg-[#95BF47] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#0f2417]">
+                        Recommended
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-col gap-2">
+                      {itemShopifyLinks.map((entry) => (
+                        <ShopifyOrderButton
+                          key={entry.slug}
+                          url={entry.url}
+                          productName={entry.name}
+                          label={entry.name}
+                          compact
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              return <ShopifyOrderButton url={null} />;
+            })()}
+
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-[#1f3a2b] px-6 py-3 text-sm font-bold text-[#f6f8f1] shadow-md transition-colors hover:bg-[#255936] disabled:opacity-60"
+              className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-[#2f6f44] px-6 py-3 text-sm font-bold text-[#f6f8f1] shadow-md transition-colors hover:bg-[#255936] disabled:opacity-60"
             >
               <WhatsAppIcon animated className="h-6 w-6 shrink-0" />
               {submitting

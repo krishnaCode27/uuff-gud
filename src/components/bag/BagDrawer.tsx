@@ -16,7 +16,12 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { EASE_ORGANIC } from '@/components/motion/MotionPrimitives';
+import { ShopifyOrderButton } from '@/components/ui/ShopifyOrderButton';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import {
+  getShopifyProductUrl,
+  getShopifyStoreUrl,
+} from '@/config/shopify';
 import { site } from '@/data/site';
 
 export function BagDrawer() {
@@ -327,6 +332,20 @@ export function BagDrawer() {
                 )}
 
                 <div className="mt-4 flex flex-col gap-2.5">
+                  <ShopifyOrderButton
+                    url={
+                      items.length === 1
+                        ? getShopifyProductUrl(items[0].flavour.slug)
+                        : getShopifyStoreUrl()
+                    }
+                    allowStoreRoot={items.length !== 1}
+                    productName={
+                      items.length === 1
+                        ? items[0].flavour.name
+                        : 'Trideva Naturals Official Shopify Store'
+                    }
+                  />
+
                   <Link
                     href="/checkout"
                     onClick={closeBag}

@@ -33,7 +33,9 @@ import {
 import { BestsellerBadge } from '@/components/products/BestsellerBadge';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { Button } from '@/components/ui/Button';
+import { ShopifyOrderButton } from '@/components/ui/ShopifyOrderButton';
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { getShopifyProductUrl } from '@/config/shopify';
 import {
   MAKING_PROCESS_STAGES,
   type Flavour,
@@ -79,6 +81,7 @@ export function ProductDetailView({
   const { addToBag, openBag, totalItems } = useBag();
 
   const subtotal = product.price * quantity;
+  const shopifyUrl = getShopifyProductUrl(product.slug);
 
   function toggleSection(id: DetailSectionId) {
     setOpenSections((prev) =>
@@ -416,6 +419,12 @@ export function ProductDetailView({
 
               {/* Action Buttons */}
               <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                <ShopifyOrderButton
+                  url={shopifyUrl}
+                  productName={product.name}
+                  className="sm:flex-1"
+                />
+
                 <Button
                   onClick={handleAddToBag}
                   variant="primary"
