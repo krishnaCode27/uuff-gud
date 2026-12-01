@@ -6,6 +6,8 @@ import { useRef } from 'react';
 import { useBag } from '@/components/bag/BagProvider';
 import { AddToBagButton } from '@/components/MotionKit';
 import { BestsellerBadge } from '@/components/products/BestsellerBadge';
+import { ShopifyOrderButton } from '@/components/ui/ShopifyOrderButton';
+import { getShopifyProductUrl } from '@/config/shopify';
 import type { Flavour } from '@/data/products';
 
 const FLAVOUR_TAGS: Record<string, string> = {
@@ -28,6 +30,7 @@ export function ProductCard({ item }: ProductCardProps) {
 
   const isSignatureNut = item.slug === 'pista' || item.slug === 'badam';
   const tag = FLAVOUR_TAGS[item.slug] ?? '1 kg Pack';
+  const shopifyUrl = getShopifyProductUrl(item.slug);
 
   function handleAddToBag() {
     const rect = imageBoxRef.current?.getBoundingClientRect() ?? null;
@@ -90,10 +93,15 @@ export function ProductCard({ item }: ProductCardProps) {
         </div>
       </Link>
 
-      <div className="mt-2.5 sm:mt-4">
+      <div className="mt-2.5 flex flex-col gap-2 sm:mt-4">
+        <ShopifyOrderButton
+          url={shopifyUrl}
+          productName={item.name}
+          compact
+        />
         <AddToBagButton
           onAdd={handleAddToBag}
-          className="w-full !px-3 !py-2 !text-xs sm:!px-5 sm:!py-3 sm:!text-sm"
+          className="w-full !px-3 !py-2 !text-xs sm:!px-5 sm:!py-2.5 sm:!text-sm"
         />
       </div>
     </article>

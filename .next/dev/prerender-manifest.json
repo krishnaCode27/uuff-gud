@@ -1,1 +1,6 @@
-{"version":4,"routes":{"/products/mixed-dry-fruit":{},"/products/badam":{},"/products/kaju":{},"/products/akhrot":{},"/products/pista":{},"/products/original":{},"/products/til-peanut":{}},"dynamicRoutes":{"/products/[slug]":{"dataRoute":null,"dataRouteRegex":null,"fallback":null,"fallbackRevalidate":false,"fallbackSourceRoute":"/products/[slug]","routeRegex":"^\\/products\\/([^/]+?)(?:\\/)?$","allowHeader":[]}},"notFoundRoutes":[]}
+{
+  "version": 4,
+  "routes": {},
+  "dynamicRoutes": {},
+  "notFoundRoutes": []
+}
